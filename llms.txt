@@ -19,6 +19,7 @@
 - [Parameters](backend/guides/parameters.mdx) - Learn how to create parameters and connect them to the frontend using the API.
 - [Sitemap](backend/guides/sitemap.mdx) - Learn how to manage sitemaps.
 - [Slug](backend/guides/slug.mdx) - Learn how to create slugs and connect them to the frontend using the API.
+- [Tabs](backend/guides/tabs.mdx) - Learn how to organize the fields of a content type in tabs and how they are returned by the API.
 - [Translations](backend/guides/translations.mdx) - Learn how to create translations, translate them with AI and connect them to the frontend using the API.
 
 ## Frontend
