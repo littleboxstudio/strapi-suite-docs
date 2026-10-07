@@ -38,6 +38,7 @@
               "backend/guides/parameters",
               "backend/guides/sitemap",
               "backend/guides/slug",
+              "backend/guides/tabs",
               "backend/guides/translations"
             ]
           }
