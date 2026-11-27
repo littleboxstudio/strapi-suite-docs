@@ -1,0 +1,42 @@
+---
+title: "Overview"
+description: "Learn what the Littlebox custom fields are and how to add them to your content types."
+---
+
+A custom field is a field type that a plugin adds to Strapi. It shows up in the Content-Type Builder next to
+Strapi's own fields, such as "Text" or "Media", and you use it in the same way.
+
+The Littlebox Strapi Suite adds two custom fields:
+
+| Field | What it does |
+|---|---|
+| [Littlebox Image](/backend/guides/custom-fields/image) | Holds a single image or a gallery. Every image goes through a crop with zoom and is saved as an optimized WebP file in the Media Library. |
+| [Littlebox Slug](/backend/guides/custom-fields/slug) | Builds the URL of a document from its title. The frontend uses it to find the document through the API. |
+
+## Add a custom field
+
+You can add a custom field to any collection type, single type or component.
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Content-Type Builder</i>.\
+**Step 3**: Select the collection type, single type or component you want to change.\
+**Step 4**: Click "Add another field".\
+**Step 5**: Go to the <i>Custom</i> tab.\
+**Step 6**: Select "Littlebox Image" or "Littlebox Slug".\
+**Step 7**: Fill in the field settings. Each field page explains them.\
+**Step 8**: Click "Finish", then click "Save".
+
+Strapi restarts to apply the change. The field then appears in the Content Manager for every document of that type.
+
+<Note>
+You can arrange custom fields in [tabs](/backend/guides/tabs), just like Strapi's own fields.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Littlebox Image" icon="image" href="/backend/guides/custom-fields/image">
+    Add single images and galleries, cropped with zoom and saved as WebP.
+  </Card>
+  <Card title="Littlebox Slug" icon="link" href="/backend/guides/custom-fields/slug">
+    Give every document a clean URL built from its title.
+  </Card>
+</CardGroup>

@@ -41,6 +41,14 @@
               "backend/guides/tabs",
               "backend/guides/translations",
               {
+                "group": "Custom fields",
+                "pages": [
+                  "backend/guides/custom-fields/overview",
+                  "backend/guides/custom-fields/image",
+                  "backend/guides/custom-fields/slug"
+                ]
+              },
+              {
                 "group": "E-commerce",
                 "pages": [
                   "backend/guides/ecommerce/overview",

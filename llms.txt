@@ -21,6 +21,10 @@
 - [Slug](backend/guides/slug.mdx) - Learn how to create slugs and connect them to the frontend using the API.
 - [Tabs](backend/guides/tabs.mdx) - Learn how to organize the fields of a content type in tabs and how they are returned by the API.
 - [Translations](backend/guides/translations.mdx) - Learn how to create translations, translate them with AI and connect them to the frontend using the API.
+- Custom fields
+  - [Overview](backend/guides/custom-fields/overview.mdx) - Learn what the Littlebox custom fields are and how to add them to your content types.
+  - [Image](backend/guides/custom-fields/image.mdx) - Add a single image or a gallery to any content type. Every image is cropped with zoom and saved as an optimized WebP file.
+  - [Slug](backend/guides/custom-fields/slug.mdx) - Give every document a clean URL. The slug field builds it from the title and keeps it unique.
 - E-commerce
   - [Overview](backend/guides/ecommerce/overview.mdx) - Turn on the e-commerce module, set its environment variables and give your team the right permissions.
   - [Settings](backend/guides/ecommerce/settings.mdx) - Configure the store, the storefront API, payments, billing, shipping, emails and scheduled jobs.
