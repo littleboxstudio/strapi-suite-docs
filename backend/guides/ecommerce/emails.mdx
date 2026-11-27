@@ -1,0 +1,14 @@
+---
+title: "Customer emails"
+description: "See which emails the store sends to customers and when."
+---
+
+The module sends each e-mail automatically when its event happens, in the customer's language, through the active
+e-mail service. You can see and resend every order e-mail in the order's "Notifications" section. See the full list of
+e-mails and when each one is sent in [Email templates](/backend/guides/ecommerce/settings#email-templates).
+
+A few rules apply:
+- An e-mail never undoes the action that triggered it. If it fails, the order records it, and you can resend it.
+- Shipment e-mails are skipped when the order is no longer open.
+- Invoice and credit note e-mails carry the PDF and are only sent for issued documents.
+- A Stripe refund marked as failed by an admin does not e-mail the customer.

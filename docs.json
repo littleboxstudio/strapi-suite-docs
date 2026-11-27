@@ -39,7 +39,19 @@
               "backend/guides/sitemap",
               "backend/guides/slug",
               "backend/guides/tabs",
-              "backend/guides/translations"
+              "backend/guides/translations",
+              {
+                "group": "E-commerce",
+                "pages": [
+                  "backend/guides/ecommerce/overview",
+                  "backend/guides/ecommerce/settings",
+                  "backend/guides/ecommerce/catalog",
+                  "backend/guides/ecommerce/customers",
+                  "backend/guides/ecommerce/orders",
+                  "backend/guides/ecommerce/promotions",
+                  "backend/guides/ecommerce/emails"
+                ]
+              }
             ]
           }
         ]
@@ -65,7 +77,23 @@
               "frontend/guides/menu",
               "frontend/guides/parameters",
               "frontend/guides/slug",
-              "frontend/guides/templates"
+              "frontend/guides/templates",
+              {
+                "group": "E-commerce",
+                "pages": [
+                  "frontend/guides/ecommerce/overview",
+                  "frontend/guides/ecommerce/bff",
+                  "frontend/guides/ecommerce/catalog",
+                  "frontend/guides/ecommerce/cart",
+                  "frontend/guides/ecommerce/shipping",
+                  "frontend/guides/ecommerce/promotions",
+                  "frontend/guides/ecommerce/checkout",
+                  "frontend/guides/ecommerce/payments",
+                  "frontend/guides/ecommerce/accounts",
+                  "frontend/guides/ecommerce/errors",
+                  "frontend/guides/ecommerce/go-live"
+                ]
+              }
             ]
           }
         ]

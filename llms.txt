@@ -21,6 +21,14 @@
 - [Slug](backend/guides/slug.mdx) - Learn how to create slugs and connect them to the frontend using the API.
 - [Tabs](backend/guides/tabs.mdx) - Learn how to organize the fields of a content type in tabs and how they are returned by the API.
 - [Translations](backend/guides/translations.mdx) - Learn how to create translations, translate them with AI and connect them to the frontend using the API.
+- E-commerce
+  - [Overview](backend/guides/ecommerce/overview.mdx) - Turn on the e-commerce module, set its environment variables and give your team the right permissions.
+  - [Settings](backend/guides/ecommerce/settings.mdx) - Configure the store, the storefront API, payments, billing, shipping, emails and scheduled jobs.
+  - [Catalog](backend/guides/ecommerce/catalog.mdx) - Create products and variants and organize them in categories, collections and tags.
+  - [Customers](backend/guides/ecommerce/customers.mdx) - Manage customer records, store credit, blocked customers, passwords and the activity log.
+  - [Orders](backend/guides/ecommerce/orders.mdx) - Create, edit and follow orders through payments, shipments, invoices, returns and refunds.
+  - [Promotions](backend/guides/ecommerce/promotions.mdx) - Create discount codes and automatic promotions with conditions, limits and gifts.
+  - [Customer emails](backend/guides/ecommerce/emails.mdx) - See which emails the store sends to customers and when.
 
 ## Frontend
 ### Get Started
@@ -36,6 +44,18 @@
 - [Parameters](frontend/guides/parameters.mdx) - Learn how to access global configuration values in your frontend application.
 - [Slug](frontend/guides/slug.mdx) - Learn how to use slugs to connect URLs to your data.
 - [Templates](frontend/guides/templates.mdx) - Learn how to use templates to control page structure and data.
+- E-commerce
+  - [Overview](frontend/guides/ecommerce/overview.mdx) - Learn how your storefront talks to the e-commerce module: the BFF, the headers, the sessions and the account modes.
+  - [Build the BFF in Next.js](frontend/guides/ecommerce/bff.mdx) - Set up the server layer of your Next.js app that calls the storefront API.
+  - [Catalog](frontend/guides/ecommerce/catalog.mdx) - List and show products, categories and collections.
+  - [Cart](frontend/guides/ecommerce/cart.mdx) - Read, quote and update the cart.
+  - [Shipping](frontend/guides/ecommerce/shipping.mdx) - Quote shipping methods, pickup points and store pickup.
+  - [Promotions and discount codes](frontend/guides/ecommerce/promotions.mdx) - Apply discount codes, gifts and store credit, and verify the checkout email.
+  - [Checkout and orders](frontend/guides/ecommerce/checkout.mdx) - Create orders with addresses, shipping and idempotency keys.
+  - [Payments](frontend/guides/ecommerce/payments.mdx) - Take Stripe payments and show the order status.
+  - [Customer accounts](frontend/guides/ecommerce/accounts.mdx) - Register, sign in and run the customer area.
+  - [Errors and rate limits](frontend/guides/ecommerce/errors.mdx) - Handle every error code and rate limit of the storefront API.
+  - [Go live checklist](frontend/guides/ecommerce/go-live.mdx) - Check everything before your store goes live.
 
 ## Hosting
 - [Plans](hosting/plans.mdx) - Premium Strapi and NextJS hosting for your business.

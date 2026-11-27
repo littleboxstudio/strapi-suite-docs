@@ -1,0 +1,143 @@
+---
+title: "Catalog"
+description: "Create products and variants and organize them in categories, collections and tags."
+---
+
+## Products
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-products.png"
+/>
+
+The list shows every product with its image, name, SKU, price, stock and status. Search by name or SKU. A "Negative
+stock" badge means more units were sold than you had.
+
+### Create a product
+**Step 1**: Go to "Products" and click "Create product".\
+**Step 2**: In "Information", pick the "Language" and fill in the "Name", the "Short description" and the
+"Description". The "Slug" (the product address on the storefront) is generated from the name when you save. Fields of
+other languages are optional: when you leave one empty, the store uses the default language.\
+**Step 3**: In "Product organization", choose the "Category", add the product to manual "Collections" and type the
+"Tags". Press Enter or a comma to add a tag. New tags are created when you save.\
+**Step 4**: Click "Save". You can add images only after the first save.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-edit.png"
+/>
+
+**Translate with AI**\
+Fills in the empty languages of the product with an AI translation. Review the result and save. It uses the OpenAI key
+of the [Translations](/backend/guides/translations#translate-with-ai) module.
+
+**Gallery**\
+Click "Add image", drop an image or select it from your computer. Any image up to 15 MB works. You can crop it, and it
+is saved as WebP. Drag the images to change their order. Open an image to "Set as cover" or "Delete" it.
+
+### Variants
+A variant is a version of the product that the customer buys, for example a size or a color. Every product needs at
+least one variant to be sold.
+
+**Step 1**: In "Variants", click "Add variant".\
+**Step 2**: Fill in the fields and click "Confirm".\
+**Step 3**: Save the product.
+
+**Option**\
+The name of the variant, for example Black, M or 500 ml.
+
+**SKU**\
+The stock keeping unit: a unique code for the variant, for example `MUG-BLU`.
+
+**Current stock**\
+The quantity you have now. It is applied when you save the product. The stock goes down when an order is placed and
+back up when an order is cancelled or a return is put back in stock.
+
+**Price (€)**\
+The selling price, VAT included.
+
+**Compare-at price (€)**\
+Optional. The former price, shown struck through. It must be above the price.
+
+**VAT (%)**\
+23, 13, 6 or 0, or "Other" to type another rate.
+
+**Weight (kg)**, **Width (cm)**, **Height (cm)** and **Depth (cm)**\
+The weight sets the shipping price. The dimensions describe the package size.
+
+**Gallery**\
+Images of this variant. An empty gallery uses the product gallery.
+
+**Active**\
+Whether the variant is sold.
+
+### Enable, disable and delete
+- **Disable** a product or a variant to stop selling it. The store no longer shows it, and existing orders keep it.
+  Click "Enable" to sell it again.
+- **Delete** removes the product, its variants and their images forever. You cannot delete a product, or remove a
+  variant, that is already in an order: disable it instead.
+
+## Categories
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-categories.png"
+/>
+
+Categories form a tree, for example "Kitchen" with "Mugs" inside. A product has only one category. To show a product in
+more places, use collections.
+
+**Step 1**: Go to "Categories" and click "Add category".\
+**Step 2**: Choose the "Parent category", or leave it empty for a top level category.\
+**Step 3**: Fill in the "Name", the "Description", the "SEO title" and the "SEO description" for each language.\
+**Step 4**: Check the "Slug". It follows the name until you edit it. If another category uses it, the module adds
+-2, -3 and so on.\
+**Step 5**: Click "Save".
+
+In the list, you see the name, the slug, the number of products and the status. Use "Move to" to place a category
+under another parent, with its subcategories. Use "Enable" and "Disable" to show or hide it on the storefront. Deleting
+a category keeps its products, without a category.
+
+## Collections
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-collections.png"
+/>
+
+A collection groups products for the storefront, for example "Summer Sale" or "New arrivals". A product can be in many
+collections.
+
+**Step 1**: Go to "Collections" and click "Create collection".\
+**Step 2**: In "General", fill in the "Title", the "Slug", the "Description", the "SEO title" and the "SEO
+description".\
+**Step 3**: In "Type", choose the "Collection type". You cannot change it later.
+- **Manual**: you choose the products and their order.
+- **Automated**: the products that meet the conditions are added and removed automatically.
+
+**Step 4**: Choose "Sort products by": "Manual (drag and drop)", "Best selling", "Title A–Z", "Title Z–A", "Price,
+low to high", "Price, high to low", "Newest" or "Oldest".\
+**Step 5**: Click "Save".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-collection-edit.png"
+/>
+
+**Products (manual collections)**\
+Search a product by name or SKU and click "Add". Drag the rows to change the order. It is saved at once, and the
+storefront follows it only when the sorting is Manual. You can also add a product to a manual collection from the
+product page.
+
+**Conditions (automated collections)**\
+Click "Add condition" and choose the "Field", the "Operator" and the "Value". The fields are Title, Category (which
+includes its subcategories), Tag, Price, Compare-at price and Inventory quantity. Price, compare-at price and
+inventory are met when at least one active variant meets them. Choose whether products must meet "All conditions" or
+"Any condition". You can add up to 60 conditions. The "Preview" shows the products that match, and a sentence
+describes the rule, for example "Active products where it has the tag summer." Click "Recalculate" to update the
+collection right away. It also updates whenever a product is saved.
+
+## Tags
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-tags.png"
+/>
+
+Tags are free labels, for example "summer" or "gift idea". Automated collections can use them to choose
+products. Go to "Tags" to see each tag and its number of products. Click "Add tag" to create one,
+"Edit" to rename it, or "Delete" to remove it from its products (the products are kept).

@@ -1148,6 +1148,1129 @@ However, if you prefer, you can use our [ready-to-go Next.js frontend](/frontend
   </Card>
 </CardGroup>
 
+# File: backend/guides/ecommerce/overview.mdx
+
+---
+title: "Overview"
+description: "Turn on the e-commerce module, set its environment variables and give your team the right permissions."
+---
+
+The e-commerce module turns Strapi into the back office of an online store. You manage the catalog, the customers,
+the orders, the payments, the shipments, the invoices and the promotions in one place, and your storefront talks to
+the module through a private API.
+
+The module runs a single store. It is off by default, so nothing changes in Strapi until you turn it on.
+
+## Requirements
+
+Before you start, check that you have:
+- the Littlebox Strapi Suite plugin installed in your Strapi project;
+- access to the server environment, so you can set the environment variables listed below and restart Strapi;
+- a storefront (your public website) that calls the storefront API. You can build it however you like. See the
+  [frontend guide](/frontend/guides/ecommerce/overview).
+
+The integrations are optional, and you turn on only the ones you need:
+- **Stripe** to take card, MB WAY and other online payments;
+- **Moloni** to issue certified invoices and credit notes;
+- **DPD Portugal** and **CTT Expresso Portugal** to create shipments with a carrier;
+- **Resend** to send e-mails to your customers.
+
+## Turn the module on
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i> and select "E-commerce". You can also click the
+"Littlebox Strapi Ecommerce" shortcut in the main menu of Strapi.\
+**Step 3**: The screen shows "The E-commerce module is disabled". Click "Enable E-commerce".
+
+The module opens on the product list. Its side menu has these entries:
+- **Products**: the catalog, with variants, prices, stock and images.
+- **Categories**: the tree that organizes the products.
+- **Collections**: groups of products, chosen by hand or by conditions.
+- **Tags**: free labels for the products.
+- **Orders**: every order, from the storefront or created by you.
+- **Customers**: the people who bought or registered.
+- **Promotions**: discounts, codes and gifts. It only shows when you can read promotions.
+- **Settings**: the store, the API, the integrations, the e-mails and the scheduled jobs.
+
+### Turn the module off
+
+**Step 1**: Go to "Settings" and open the "General" tab.\
+**Step 2**: In the "E-commerce module" card, click "Disable".\
+**Step 3**: Confirm.
+
+While the module is off, the store is closed:
+- every e-commerce endpoint, in the admin and in the storefront API, answers `404 Not Found`, so the site cannot show products or take orders;
+- Stripe payment notifications also get `404`, and Stripe retries them for up to 3 days;
+- the module only shows the screen to turn it back on.
+
+No data is deleted. Products, orders, customers and settings stay as they are.
+
+## Environment variables
+
+The module keeps secrets (integration passwords, API keys, customer passwords) safe with two kinds of server keys.
+You set them in the environment of the Strapi server, for example in the `.env` file, and then you restart Strapi.
+
+| Variable | What it does | Required |
+|---|---|---|
+| `LTB_ECOMMERCE_ENCRYPTION_KEY` | Encrypts the integration credentials, protects the customer e-mail addresses and signs the customer sessions. | Yes, to save any integration and to use customer accounts |
+| `LTB_ECOMMERCE_PASSWORD_PEPPER_V1` | A secret mixed into every customer password before it is stored. `V1` is the version number. | Only for customer accounts (modes other than guest only) |
+
+Generate each value with this command. It prints at least 32 random bytes in base64, which is the minimum for a pepper:
+
+```bash
+openssl rand -base64 48
+```
+
+```bash .env
+LTB_ECOMMERCE_ENCRYPTION_KEY=paste-the-first-generated-value-here
+LTB_ECOMMERCE_PASSWORD_PEPPER_V1=paste-the-second-generated-value-here
+```
+
+<Note>
+You can also set the encryption key in the plugin configuration as `ecommerce.encryptionKey`. When both exist, the
+plugin configuration wins.
+</Note>
+
+**Without the encryption key**\
+The General tab shows "The encryption key is not configured". Everything else keeps working, but you cannot save
+integration credentials, and customer accounts are not available.
+
+**Without a pepper**\
+The module still starts. If you choose a customer accounts mode other than guest only, the General tab shows
+"Customer accounts are not ready yet", and customers cannot sign in.
+
+**Rotate the pepper**\
+To change the pepper, add a new version, for example `LTB_ECOMMERCE_PASSWORD_PEPPER_V2`, and keep `V1` as it is. The
+highest number is the current version. Each customer password moves to the new version the next time that customer
+signs in. Keep the old versions set until no password uses them.
+
+<Warning>
+Never change the value of a pepper version that is already in use. Every password stored with it stops working. Also
+keep the encryption key stable: when it changes, the saved credentials can no longer be read (you must type them
+again) and every customer is signed out.
+</Warning>
+
+## Permissions
+
+The module adds its own actions to Strapi roles. Go to **Settings → Administration Panel → Roles**, open a role, and
+find them under **Plugins → Littlebox Strapi Suite → ecommerce**.
+
+| Action | What it allows |
+|---|---|
+| Read products | See the products, categories, collections and tags. |
+| Manage products | Create, edit, enable, disable and delete products, variants, images, categories, collections and tags. |
+| Read settings | See every Settings tab, in read only mode. |
+| Manage settings | Change the settings, turn the module off, configure integrations, generate the API token and edit e-mail templates. |
+| Read orders | See the order list and the order details. |
+| Manage orders | Create, duplicate and edit orders, add manual payments, ship, register returns, archive and cancel, and resend e-mails. |
+| Read customers | See the customer list, the customer records and their activity log. |
+| Manage customers | Edit customer details. |
+| Block and unblock customers | Block a customer, with an internal note, and unblock them. |
+| Change customer passwords | Set a new password for a registered customer. |
+| Manage refunds and store credit | Refund orders, manage refunds, and issue, edit and void store credit. |
+| Manage payment links and instructions | Send payment instructions and Stripe payment links. |
+| Issue invoices and credit notes | Generate invoices and credit notes, reconcile them and mark them as failed. |
+| Read promotions | See the promotions and their usage. |
+| Manage promotions | Create, edit, activate, deactivate and delete promotions. |
+
+<Tip>
+When a person can read a screen but not change it, the module shows a notice such as "You can view these settings,
+but you do not have permission to change them." and hides the buttons that need the missing permission.
+</Tip>
+
+## Storefront API
+Your storefront server uses the storefront API to list products, categories and collections, run the cart and the
+checkout, start Stripe payments, and handle the customer accounts. Every request carries the token from the
+[API](/backend/guides/ecommerce/settings#api) tab and a checkout session, and the browser never calls the API directly. See the
+[frontend guide](/frontend/guides/ecommerce/overview) to connect your storefront.
+
+# File: backend/guides/ecommerce/settings.mdx
+
+---
+title: "Settings"
+description: "Configure the store, the storefront API, payments, billing, shipping, emails and scheduled jobs."
+---
+
+Go to "Settings" in the side menu. The page has eight tabs: General, API, Payments, Billing, Shipping, Email service,
+Email templates and Cron. Click "Save" at the top to keep your changes in the tabs that have a form.
+
+## General
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-general.png"
+/>
+
+**E-commerce module**\
+Shows whether the store is on and lets you turn it off. See [Turn the module off](/backend/guides/ecommerce/overview#turn-the-module-off).
+
+**Logo**\
+Drag and drop your logo, or click "Select from computer". It accepts PNG, JPG, WebP, GIF or SVG files up to 400 KB,
+and it is shown in the e-mails, resized to fit 480 × 96 pixels. Use "Replace" to change it and "Remove" to delete it.
+Without a logo, the e-mails show the store name.
+
+**Store name**\
+The name of your store, for example "Littlebox Store". It is required and appears in the e-mails.
+
+**Time zone**\
+The time zone of the store, for example `Europe/Lisbon` (the default). Promotion start and end dates follow it.
+
+**Support email**\
+The address your customers can write to, for example `support@example.com`. It is shown in the e-mails.
+
+**Brand colour**\
+A color in the `#RRGGBB` format, used in the e-mails. Type it or pick it with the color square. The default is
+`#4945ff`.
+
+**Storefront URL**\
+The address of your online store, for example `https://shop.example.com`. Links in e-mails and in payment pages point
+here. It is required when customers can register.
+
+### Customer accounts
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-accounts.png"
+/>
+
+Choose who can buy. The orange box below the options explains the mode you select.
+
+- **Guest checkout only** (default): customers buy without an account. At checkout they only give their e-mail address
+  and details. Registration, sign in and the customer area are turned off.
+- **Registered customers only**: only customers with an account can buy. They register, confirm their e-mail address
+  and sign in before checkout. Guest checkout is turned off.
+- **Guest checkout and registered customers**: customers choose. They buy as a guest with just their e-mail address,
+  or they register and sign in to follow their orders in the customer area.
+
+The two modes with accounts need the storefront URL, the encryption key and a pepper. If one is missing, the page
+tells you what to set.
+
+<Note>
+The account e-mails (account verification, password reset and e-mail change) contain links to pages of your
+storefront. You write these links in the e-mail templates, on top of `{{store.url}}`, with the `{{token}}` variable.
+For example, the default "Account verification" template links to
+`{{store.url}}/account/verify-email?token={{token}}`. Change the path if your storefront uses another one.
+</Note>
+
+### Markets
+The countries and regions where the store sells. Shipping methods and carriers choose among them.
+
+- Choose a country in "Choose a market" and click "Add".
+- Click "Add all countries" to add every country at once, or "Remove all" to start over.
+- Remove one country with the remove button on its row.
+
+The default market is Portugal. Adding "Portugal - Islands" moves the postal codes that start with 9 (Azores and
+Madeira) to that market. Give your shipping methods prices for it, or the islands have no shipping. You cannot remove
+a country that a shipping method still uses: the page lists those methods.
+
+## API
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-api.png"
+/>
+
+Only your storefront server calls the storefront API. This server is often called the BFF ("backend for frontend"): a
+small server between the shopper's browser and Strapi. Never put the token in the browser.
+
+**API token of the storefront server**\
+Click "Generate token". The module creates and manages this token (type Custom, no permissions, no expiry). Its value
+is shown only once: click "Copy token" and put it in the storefront server as the Bearer token. Until a token exists,
+the storefront API is disabled. The card shows the name, the creation date, the last use and the expiry.
+
+**Regenerate**\
+Creates a new token. The current one stops working immediately, so update the storefront server right away, or the
+store stops taking orders. The page also warns you when the token has full access, is read only, expires soon, has
+expired or no longer exists. In every case, regenerate it.
+
+**Session lifetime (hours)**\
+How long a checkout session lasts, from 1 to 720 hours. The default is 168 hours (7 days). Unpaid orders are never
+cancelled when a session expires.
+
+**How the storefront server calls the API**\
+A reference box with the base path and the headers the storefront server sends on every request:
+`Authorization` (`Bearer` plus the token), `X-Checkout-Session`, `Idempotency-Key` (a unique key per order, so a retry
+never creates a second order) and `X-Storefront-Client-IP` (the shopper's IP address).
+
+## Payments
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-payments.png"
+/>
+
+Every integration appears as a card with its status ("Active" or "Inactive") and these buttons:
+- **Configure**: opens the fields of the integration. Secret fields show a masked value. Leave them empty to keep the
+  saved value, or click "Clear" to remove it.
+- **Test connection**: checks the saved credentials with the provider.
+- **Enable** and **Disable**: turn the integration on or off. You must fill in the required fields first.
+
+### Stripe
+Stripe takes card payments, MB WAY and other methods through Stripe Checkout, the payment page hosted by Stripe.
+
+**Secret key**\
+The secret key of your Stripe account (`sk_live_...` or `sk_test_...`). It is required. A restricted key also works.
+
+**Webhook signing secret**\
+The secret Stripe gives you when you add the webhook (`whsec_...`). Without it, the module cannot confirm payments.
+
+**Publishable key**\
+The public key of your Stripe account (`pk_...`). Optional.
+
+**Payment success path**\
+The page of your storefront where Stripe sends the customer after paying. The default is `/checkout/success`.
+
+**Payment cancel path**\
+The page where Stripe sends the customer who leaves the payment. The default is `/checkout/cancel`.
+
+### Stripe webhook
+A webhook is a message Stripe sends to your server when something happens, for example a payment succeeds.
+
+**Step 1**: In the Stripe card, click "Webhook". The window shows the "Endpoint URL", for example
+`https://api.example.com/api/littlebox-strapi-suite/ecommerce/stripe/webhook`, and the "Events to send".\
+**Step 2**: Click "Copy URL".\
+**Step 3**: In the Stripe dashboard, go to **Developers → Webhooks** and add an endpoint with this URL.\
+**Step 4**: Select these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+`checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `refund.updated` and
+`refund.failed`.\
+**Step 5**: Copy the signing secret of the endpoint and paste it into "Webhook signing secret" in Configure.
+
+<Note>
+If the admin panel runs on a different host from the API, use the public address of the API instead of the host
+shown in the window.
+</Note>
+
+## Billing
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-billing.png"
+/>
+
+The billing provider issues the certified invoices and credit notes. Only one billing provider can be active at a
+time. Without one, orders work normally, but you cannot issue invoices.
+
+### Moloni
+Configure opens a window in two steps.
+
+**Step 1 of 2**: enter the API credentials and click "Continue". The module checks them and then reads the other
+settings from your Moloni account.
+- **Developer ID (Client ID)**: in the Moloni developer area (`moloni.pt/dev`), register an application, for example
+  "Online store", and copy its Developer ID.
+- **Client secret**: the secret shown next to the Developer ID.
+- **Username**: the e-mail of the Moloni user that issues the invoices. Create a Moloni user just for the online
+  store, with only the permissions it needs.
+- **Password**: the password of that user. If it changes in Moloni, enter the new one here, or invoices stop being
+  issued.
+
+**Step 2 of 2**: choose the details. Every list comes from your Moloni account. If a list cannot load, the field
+accepts an ID typed by hand.
+- **Company**: the Moloni company that issues the invoices. Changing it clears the fields below.
+- **Document type**: "Invoice-receipt (FR)" (default) or "Invoice (FT)".
+- **Document series**: the series of the invoices, for example "Online store". Empty means the first series.
+- **VAT exemption reason**: only needed when a variant is sold with 0% VAT. Every invoice line without VAT must state
+  the reason, for example M07 or M99. Confirm the right one with your accountant.
+- **Payment method**: used for manual payments without a method name. Stripe payments and named manual methods are
+  matched by name in Moloni, and created there when missing.
+- **Store credit payment method**: the method used for the part of an order paid with store credit. Empty means a
+  method named "Crédito em carteira".
+- **Product category (new articles)** and **Measurement unit (new articles)**: Moloni only invoices articles that
+  exist in its catalog. When a SKU does not exist there yet, the module creates the article with this category and unit.
+- **Shipping article reference**: the Moloni article that represents shipping on the invoices. The default is
+  `PORTES`, created as a service when missing.
+
+Click "Edit credentials" to go back to the first step.
+
+## Shipping
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-shipping.png"
+/>
+
+The Shipping tab lists the carriers. Each one serves some of your [markets](#markets) and prices its delivery by
+market and order weight. At checkout, the customer sees every active option that serves the address and the weight.
+
+### Manual shipping
+Delivery options you handle yourself, such as regular mail or a courier you book by hand.
+
+**Step 1**: Click "Add shipping method".\
+**Step 2**: Pick the "Language" and type the "Name" the customers see, for example "Standard delivery". Fill in
+every language of the store, or leave the others empty to use the default language.\
+**Step 3**: Choose the "VAT" rate of the shipping, or "Other" to type another rate.\
+**Step 4**: Click "Add markets" and choose the markets this method serves, or click "Add all markets".\
+**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)". Prices
+include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
+cannot use this method.\
+**Step 6**: To use the same ranges everywhere, click "Fill all markets" and then "Apply to all markets".\
+**Step 7**: Save.
+
+The table lists every method with its name, VAT and status. Use "Edit", "Enable", "Disable" and "Delete". You cannot
+delete a method that orders already used: disable it instead.
+
+### DPD Portugal
+Home delivery (DPD Express) and pickup points (DPD Pickup), priced per market and order weight. The module creates the
+shipment at DPD, which returns the tracking code and the label.
+
+In Configure, fill in the fields DPD gives you:
+- **Authentication endpoint** and **Expedition endpoint**;
+- **Client ID**, **Client secret**, **Username** and **Password**;
+- **Account home (DPD Express)**, required for DPD Express;
+- **Account shop (DPD Pickup)** and **Pickup points key**, required for DPD Pickup;
+- **Pickup points endpoint**, already filled in with the default address;
+- **Sender: name**, **Sender: address**, **Sender: postal code**, **Sender: city**, **Sender: phone** and
+  **Sender: email**: the address DPD collects the parcels from.
+
+Below the card, the services table lists "DPD Express (home delivery)" and "DPD Pickup (pickup points)". Click "Edit"
+on a service to set the "Name shown to customers", the VAT, the markets and the weight ranges, as for a manual method.
+Then "Enable" it. When both services are off, DPD Portugal is deactivated.
+
+### CTT Expresso Portugal
+Creates shipments and tracking codes with CTT Expresso Portugal. In Configure, fill in the "Client ID", "Contract number",
+"Username" and "Password", and choose the "Markets served". The price comes from the CTT quote, not from weight ranges.
+
+<Warning>
+The CTT Expresso Portugal integration is not finished yet: it is listed so you can prepare the credentials, but it cannot quote
+or create shipments for now.
+</Warning>
+
+### Store pickup
+Customers collect their orders at one of your stores. It needs no credentials.
+
+**Step 1**: In the "Store pickup" card, click "Configure".\
+**Step 2**: Set the name customers see and the VAT rate.\
+**Step 3**: Add the markets where customers can collect their orders, each with its weight ranges.\
+**Step 4**: In each market, click "Add store" and fill in the "Name", "Address", "Address line 2", "Postal code" and
+"City". The postal code must belong to that market. You can add up to 100 stores per market.\
+**Step 5**: Save and enable Store pickup.
+
+A market is only offered when it has prices and at least one store. When you ship a store pickup order, the customer
+receives the "Ready for pickup" e-mail with the store address.
+
+## Email service
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-email-service.png"
+/>
+
+### Resend
+Resend sends the store e-mails to your customers. Without an active e-mail service, the e-mails are recorded as
+"Skipped" on the order.
+
+**API key**\
+Your Resend API key. A key with only the sending permission is enough.
+
+**Sender email**\
+The address the e-mails come from, for example `orders@shop.example.com`. Its domain must be verified in Resend.
+
+**Sender name**\
+The name the customers see, for example "Littlebox Store". Optional.
+
+Click "Test connection" to check the key, then "Enable".
+
+## Email templates
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-email-templates.png"
+/>
+
+The list shows every e-mail sent to customers. Each template has an English default and you can customize it for
+every language of the store. The "Customized languages" column shows which languages you changed, or "Default".
+
+| Template | When it is sent |
+|---|---|
+| Order confirmation | The customer places an order. |
+| Payment confirmation | The payment of an order is received. |
+| Payment instructions | An order awaits payment by a method that needs instructions, such as a bank transfer or Multibanco reference. |
+| Supplementary payment | An order is changed and the customer has an extra amount to pay. |
+| Partial shipment | Part of an order is shipped. |
+| Order shipped | The whole order, or its last part, is shipped. |
+| Tracking updated | The tracking code or link of a shipment changes. |
+| Ready for pickup | A store pickup order is ready to be collected at the store. |
+| Delivery confirmation | The order is marked as delivered. |
+| Order cancellation | An order is cancelled. |
+| Refund started | A refund is started for an order. |
+| Refund completed | A refund is completed. |
+| Invoice available | The invoice of an order is issued, with its PDF attached. |
+| Credit note issued | A credit note is issued for an order, with its PDF attached. |
+| Store credit issued | Store credit is given to the customer. |
+| Store credit updated | An admin changes a store credit that is still valid (value, expiry or conditions). |
+| E-mail verification | At checkout, with the code that confirms the customer's e-mail address. |
+| Account verification | After registration, with the link that verifies the e-mail address. |
+| Password reset | The customer asks to reset the password, with the reset link. |
+| Password changed | Security notice when the account password changes. |
+| E-mail change confirmation | Sent to the new address, with the link that confirms an e-mail change. |
+| E-mail changed | Security notice sent to the old address when the account e-mail changes. |
+| Registration attempt | Someone tries to register with an address that already has an account. |
+
+### Edit a template
+Click "Edit" on a template.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-email-template-editor.png"
+/>
+
+**Language**\
+The language you are editing. Each language shows "Default" or "Customized".
+
+**Subject**\
+The subject line of the e-mail. It accepts variables.
+
+**HTML**\
+The body of the e-mail. The editor flags problems as you type: "Unknown variable", "Unsafe HTML" (for example a
+script) or "Syntax error". You cannot save a template with errors.
+
+**Preview**\
+Shows the e-mail filled with sample data. Click a text marked with a dashed line and type to change it: the HTML
+follows. Highlighted values come from variables, and you change them in the HTML.
+
+**Variables**\
+Lists the variables of this template. Click one to copy it, then paste it in the subject or the HTML. Every template
+has the store variables (`{{store.name}}`, `{{store.logoUrl}}`, `{{store.brandColor}}`, `{{store.url}}`,
+`{{store.supportEmail}}` and more). Order e-mails add the customer and the order, for example
+`{{customer.firstName}}` and `{{order.reference}}`. Each type adds its own, for example `{{payment.link}}`,
+`{{shipment.trackingUrl}}`, `{{credit.code}}` or `{{token}}`. A list repeats a block for each item, and a condition
+shows a block only when a value exists:
+
+```html
+{{#each order.items}}
+  <p>{{this.quantity}} × {{this.name}} {{this.option}}: {{this.total}}</p>
+{{/each}}
+
+{{#if payment.link}}
+  <a href="{{payment.link}}">Pay now</a>
+{{/if}}
+```
+
+**Save**\
+Saves the template for the selected language. Each save keeps a version.
+
+**Versions**\
+Lists the previous versions with the date and the user who saved them. Click "Restore" to bring one back. The current
+content stays in the history.
+
+**Restore default**\
+Replaces the customization of this language with the default template. The current version stays in the history.
+
+**Send test email**\
+Sends the saved version of the template, filled with sample data, to the "Recipient" you type. It needs an active
+e-mail service.
+
+**Translate with AI**\
+Replaces the subject and the HTML of this language with an AI translation of the default language. Only the texts are
+translated: the layout and the variables stay. Nothing is saved until you click "Save". It uses the OpenAI key of the
+[Translations](/backend/guides/translations#translate-with-ai) module.
+
+## Cron
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-cron.png"
+/>
+
+The module runs one scheduled job, "Expired data cleanup". It deletes expired guest sessions, customer sessions and
+account e-mail links. It runs a minute after Strapi starts and then every 24 hours. It works without the cron
+configuration of Strapi, so you do not need to turn anything on.
+
+The table shows the last 50 runs, with the start date, the job, the status, the duration and the errors. The status is
+"Running", "Success", "Failed", "Timed out" (a run stops after 10 minutes) or "Interrupted" (Strapi stopped during the
+run). Click "Refresh" to update it.
+
+# File: backend/guides/ecommerce/catalog.mdx
+
+---
+title: "Catalog"
+description: "Create products and variants and organize them in categories, collections and tags."
+---
+
+## Products
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-products.png"
+/>
+
+The list shows every product with its image, name, SKU, price, stock and status. Search by name or SKU. A "Negative
+stock" badge means more units were sold than you had.
+
+### Create a product
+**Step 1**: Go to "Products" and click "Create product".\
+**Step 2**: In "Information", pick the "Language" and fill in the "Name", the "Short description" and the
+"Description". The "Slug" (the product address on the storefront) is generated from the name when you save. Fields of
+other languages are optional: when you leave one empty, the store uses the default language.\
+**Step 3**: In "Product organization", choose the "Category", add the product to manual "Collections" and type the
+"Tags". Press Enter or a comma to add a tag. New tags are created when you save.\
+**Step 4**: Click "Save". You can add images only after the first save.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-edit.png"
+/>
+
+**Translate with AI**\
+Fills in the empty languages of the product with an AI translation. Review the result and save. It uses the OpenAI key
+of the [Translations](/backend/guides/translations#translate-with-ai) module.
+
+**Gallery**\
+Click "Add image", drop an image or select it from your computer. Any image up to 15 MB works. You can crop it, and it
+is saved as WebP. Drag the images to change their order. Open an image to "Set as cover" or "Delete" it.
+
+### Variants
+A variant is a version of the product that the customer buys, for example a size or a color. Every product needs at
+least one variant to be sold.
+
+**Step 1**: In "Variants", click "Add variant".\
+**Step 2**: Fill in the fields and click "Confirm".\
+**Step 3**: Save the product.
+
+**Option**\
+The name of the variant, for example Black, M or 500 ml.
+
+**SKU**\
+The stock keeping unit: a unique code for the variant, for example `MUG-BLU`.
+
+**Current stock**\
+The quantity you have now. It is applied when you save the product. The stock goes down when an order is placed and
+back up when an order is cancelled or a return is put back in stock.
+
+**Price (€)**\
+The selling price, VAT included.
+
+**Compare-at price (€)**\
+Optional. The former price, shown struck through. It must be above the price.
+
+**VAT (%)**\
+23, 13, 6 or 0, or "Other" to type another rate.
+
+**Weight (kg)**, **Width (cm)**, **Height (cm)** and **Depth (cm)**\
+The weight sets the shipping price. The dimensions describe the package size.
+
+**Gallery**\
+Images of this variant. An empty gallery uses the product gallery.
+
+**Active**\
+Whether the variant is sold.
+
+### Enable, disable and delete
+- **Disable** a product or a variant to stop selling it. The store no longer shows it, and existing orders keep it.
+  Click "Enable" to sell it again.
+- **Delete** removes the product, its variants and their images forever. You cannot delete a product, or remove a
+  variant, that is already in an order: disable it instead.
+
+## Categories
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-categories.png"
+/>
+
+Categories form a tree, for example "Kitchen" with "Mugs" inside. A product has only one category. To show a product in
+more places, use collections.
+
+**Step 1**: Go to "Categories" and click "Add category".\
+**Step 2**: Choose the "Parent category", or leave it empty for a top level category.\
+**Step 3**: Fill in the "Name", the "Description", the "SEO title" and the "SEO description" for each language.\
+**Step 4**: Check the "Slug". It follows the name until you edit it. If another category uses it, the module adds
+-2, -3 and so on.\
+**Step 5**: Click "Save".
+
+In the list, you see the name, the slug, the number of products and the status. Use "Move to" to place a category
+under another parent, with its subcategories. Use "Enable" and "Disable" to show or hide it on the storefront. Deleting
+a category keeps its products, without a category.
+
+## Collections
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-collections.png"
+/>
+
+A collection groups products for the storefront, for example "Summer Sale" or "New arrivals". A product can be in many
+collections.
+
+**Step 1**: Go to "Collections" and click "Create collection".\
+**Step 2**: In "General", fill in the "Title", the "Slug", the "Description", the "SEO title" and the "SEO
+description".\
+**Step 3**: In "Type", choose the "Collection type". You cannot change it later.
+- **Manual**: you choose the products and their order.
+- **Automated**: the products that meet the conditions are added and removed automatically.
+
+**Step 4**: Choose "Sort products by": "Manual (drag and drop)", "Best selling", "Title A–Z", "Title Z–A", "Price,
+low to high", "Price, high to low", "Newest" or "Oldest".\
+**Step 5**: Click "Save".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-collection-edit.png"
+/>
+
+**Products (manual collections)**\
+Search a product by name or SKU and click "Add". Drag the rows to change the order. It is saved at once, and the
+storefront follows it only when the sorting is Manual. You can also add a product to a manual collection from the
+product page.
+
+**Conditions (automated collections)**\
+Click "Add condition" and choose the "Field", the "Operator" and the "Value". The fields are Title, Category (which
+includes its subcategories), Tag, Price, Compare-at price and Inventory quantity. Price, compare-at price and
+inventory are met when at least one active variant meets them. Choose whether products must meet "All conditions" or
+"Any condition". You can add up to 60 conditions. The "Preview" shows the products that match, and a sentence
+describes the rule, for example "Active products where it has the tag summer." Click "Recalculate" to update the
+collection right away. It also updates whenever a product is saved.
+
+## Tags
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-tags.png"
+/>
+
+Tags are free labels, for example "summer" or "gift idea". Automated collections can use them to choose
+products. Go to "Tags" to see each tag and its number of products. Click "Add tag" to create one,
+"Edit" to rename it, or "Delete" to remove it from its products (the products are kept).
+
+# File: backend/guides/ecommerce/customers.mdx
+
+---
+title: "Customers"
+description: "Manage customer records, store credit, blocked customers, passwords and the activity log."
+---
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-customers.png"
+/>
+
+A customer is created the first time someone places an order or registers. The list shows the name, the e-mail and
+the account type. Search by e-mail, and filter by "Account type" and by "Blocked".
+
+The badges tell you who the customer is:
+- **Guest**: bought without an account.
+- **Registered**: has an account, with "E-mail verified" or "E-mail not verified".
+- **Blocked**: cannot sign in or buy.
+
+## Customer record
+Click "Edit" on a customer.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-customer-record.png"
+/>
+
+**Customer details**\
+The "First name", "Last name", "Email", "Phone" and "Language" (the language of the e-mails). Click "Save" to keep
+your changes.
+
+**Store credit**\
+A store credit is a code with a balance that the customer spends on future orders, like a gift card that only works
+with their e-mail.
+- Click "Issue store credit", fill in the "Amount", the "Valid until" date and the optional "Conditions", and click
+  "Issue". The customer receives the code by e-mail.
+- Click "Edit" on a credit to change its total value, expiry or conditions. The total cannot be lower than what was
+  already used. The customer is e-mailed the new data.
+- Click "Void" to write off the remaining balance. The code stops working. This cannot be undone.
+- Each credit shows its status: "Active", "Used", "Expired" or "Void".
+
+**Orders**\
+The orders of this customer, with the reference, date, total and statuses. Click "Create order" to start an order
+for this customer.
+
+**Activity log**\
+See [Activity log](#activity-log).
+
+## Block and unblock
+**Step 1**: Click "Block customer".\
+**Step 2**: Optionally, type an "Internal note" (up to 1000 characters, only visible in the admin).\
+**Step 3**: Click "Block customer".
+
+While blocked, the customer:
+- cannot log in;
+- cannot register again with this e-mail;
+- cannot recover their password;
+- cannot place new orders, in the store or through an administrator.
+
+All their sessions end at once. The record then shows an orange notice with who blocked the customer, when, and the
+note (or a line saying there is no note). Click "Unblock customer" to undo it. The customer can log in again, but the
+sessions that ended stay ended.
+
+## Change password
+For a registered customer who is not blocked, click "Change password". Type the "New password" twice and click
+"Change password". It needs 10 to 128 characters and cannot be the customer's e-mail. All the customer's sessions end,
+and they must log in again.
+
+## Activity log
+The last section of the customer record lists what happened on the account: registrations, logins and failed logins
+(with the reason, such as "Wrong password"), logouts, ended sessions, orders placed, password and e-mail changes,
+detail changes, blocks and unblocks.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-customer-activity.png"
+/>
+
+Each row shows the date, the event, the details, who did it ("Done by"), the IP address and the device. "Done by" is
+one of:
+- **Customer**: the customer, signed in.
+- **Not signed in**: someone on the storefront without a session, for example a failed login.
+- **Backoffice**: an administrator, by name.
+- **System**: the module itself.
+
+The log shows 50 events per page. Search by value, IP, device or name, and filter by "Event type".
+
+# File: backend/guides/ecommerce/orders.mdx
+
+---
+title: "Orders"
+description: "Create, edit and follow orders through payments, shipments, invoices, returns and refunds."
+---
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-orders.png"
+/>
+
+The list shows every order with its reference, customer, date, total and three statuses. Search by reference or
+e-mail, and filter by "Status", "Payment" and "Fulfillment".
+
+Each order has three independent statuses:
+
+| Status | Values |
+|---|---|
+| Status | Open, Archived, Cancelled |
+| Payment | Payment pending, Partially paid, Paid, Partially refunded, Refunded, Refund due |
+| Fulfillment | Unfulfilled, Partially fulfilled, Fulfilled |
+
+## Create an order
+You can create an order for a customer, for example a phone order.
+
+**Step 1**: Go to "Orders" and click "Create order".\
+**Step 2**: In "Customer", click "Add customer". Search by e-mail or name, or fill in the form, and choose the
+"Language". Choosing an existing customer also fills in their last addresses. You cannot create an order for a blocked
+customer.\
+**Step 3**: Click "Add shipping address" and fill in the address. Then click "Add billing address", or "Billing same
+as shipping" to copy it. The billing address can include the company and the tax ID (NIF).\
+**Step 4**: In "Products", search by product name or SKU, click "Add", and set the quantity. You can type a
+"Discount %" for a line.\
+**Step 5**: In "Shipping", click "Add shipping". Choose a method quoted for this cart and change the price if you need
+to. For DPD Pickup, search a pickup point by postal code. For store pickup, choose the store. The first shipping line
+is the delivery method of the order.\
+**Step 6**: In "Promotions and discounts", nothing is applied by itself. Click "Apply discount" to choose the
+automatic promotions that apply to this cart, "Add code" to apply promotion codes, or "Add discount" to add a manual
+discount with a reason.\
+**Step 7**: Check the totals at the top and create the order.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-order-create.png"
+/>
+
+<Note>
+The totals are a preview. If they change when the order is created, for example because a price changed, the page
+shows the new total and asks you to confirm again.
+</Note>
+
+## Duplicate an order
+On the order detail, click "Duplicate". The "Create order" page opens with the customer, the addresses, the language,
+the products (minus returned units), the manual discounts, the promotion codes, the gift choices and the shipping
+method of the original order. Prices, promotions and shipping are calculated again. Payments, invoices, shipments,
+returns, refunds and history are not copied. The page tells you about any product, code, gift or method that is no
+longer available.
+
+## Order detail
+Click "View" on an order.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-order-detail.png"
+/>
+
+The header shows the reference, the three statuses, the creation date and the customer. The top bar holds the actions
+the order allows right now: "Duplicate", "Ship", "Register return", "Archive" and "Cancel order".
+
+Notices appear below the header when something needs you:
+- "The customer still has … to pay", with "Send payment instructions" and "Add payment";
+- "The payment link sent to the customer is no longer valid", when the order changed after you sent it;
+- "The customer paid … more than the order now costs", with "Refund";
+- "Shipping may need to be recalculated" or "Discounts may need to be reassessed", after an edit. Click "Go to section"
+  to fix it, or "Dismiss".
+
+### Payments
+The summary shows the order total, what was paid and what is due or refundable. The table lists every payment with its
+method, amount, transaction ID, status ("Pending", "Completed", "Cancelled" or "Failed") and date.
+
+**Add payment**\
+Records money you received outside Stripe.
+- **Manual payment** tab: type the "Amount received", the "Reference or transaction ID" and the "Payment method", for
+  example "Bank transfer". The method appears on the invoice, and the window suggests the methods you used before.
+- **Store credit** tab: type the customer's "Store credit code". It pays the amount due, up to its balance, and must
+  belong to the order's customer e-mail.
+
+**Send payment instructions**\
+Asks the customer to pay the amount due. Choose how:
+- **Manual instructions**: pick a method ("Bank transfer", "MB WAY" or "Multibanco reference") or type one, and edit
+  the "Instructions for the customer", for example your IBAN.
+- **Stripe payment link**: the customer receives a Stripe link to pay the amount due. You can also copy the link.
+
+Click "Send". The customer receives the "Payment instructions" e-mail.
+
+### Products
+The table lists every line with its photo, SKU, unit price, quantity, shipped units, returns, refunds and total.
+Promotional gifts and line discounts are marked.
+
+**Edit products**\
+Change quantities, add products or remove lines. A summary tells you whether the customer will have more to pay or a
+refund. Shipping and discounts are not changed, but you are warned when they need a review.
+- Products already shipped cannot be removed.
+- Products already invoiced cannot be removed.
+- Editing is closed while a carrier shipment is still pending.
+
+### Promotions and discounts
+Lists the promotions applied to the order, the manual discounts and the codes that did not apply, with the total
+discount.
+
+**Add discount**\
+Adds a manual discount: a "Fixed amount" or a "Percentage" of the products not yet invoiced, with a "Reason".
+
+**Recalculate discounts**\
+Checks the promotions against the order as it is now. It groups them in "Applied and still valid", "Applied but no
+longer valid", "Would apply now" and "Manual discounts". You tick the new promotions to keep and confirm.
+
+<Note>
+Recalculate discounts only adds. The discounts already applied are kept as they are, even when they are no longer
+valid, and it never changes lines already invoiced. To take a discount away, remove it yourself. You cannot remove a
+discount that is already invoiced.
+</Note>
+
+**Remove**\
+Removes a promotion or a manual discount. The window tells you how much the total goes up, and which gift units are
+removed with it.
+
+### Shipping charges
+The shipping lines of the order, with their method, date, amount and status ("Paid", "Invoiced" or "Unpaid"). Three
+figures sit above the table: "Charged" (what the charges add up to now), "Invoiced" and "Quote" (what the shipping
+would cost now).
+
+**Recalculate shipping**\
+Asks "What should be recalculated?":
+- **The whole order**: quotes every product with the original method and compares with what was paid.
+- **The products still to ship**: creates a new charge for the products not shipped yet, with a method you choose.
+- **Choose products**: creates a new charge for the products you pick.
+
+**Add shipping charge**, **Edit** and **Remove**\
+Add a charge by hand, change its price, or remove it. Recalculating never removes charges, and invoiced charges are
+never edited or removed. To lower a paid or invoiced charge, make a refund and issue a credit note.
+
+**Mark as seen**\
+Hides a shipping alert you already checked.
+
+### Shipments and deliveries
+**Ship**\
+**Step 1**: Click "Ship".\
+**Step 2**: Set the "Quantity to ship" of each product. Only paid units appear.\
+**Step 3**: Check the "Delivery method". "Original" marks the method the customer chose.\
+**Step 4**: For DPD, set the number of "Parcels".\
+**Step 5**: Click "Ship" and confirm.
+
+With a carrier, the module creates the shipment at the carrier, which returns the tracking code and the label. With a
+manual method, you type the tracking code and link. With store pickup, the units are made ready for pickup at the store.
+In every case, the customer is notified.
+
+Each shipment shows the carrier, the items, the tracking, the status and the delivery. Its actions menu offers:
+- **Confirm delivery**: records when the parcel reached the customer. The customer is e-mailed once the whole order is
+  delivered.
+- **Edit tracking**: changes the "Tracking code" and "Tracking link". The customer receives "Tracking updated".
+- **Refresh tracking**: reads the latest status from the carrier.
+- **Label**: downloads the carrier label.
+- **Retry**: asks the carrier again when it did not answer. It uses the same reference, so it never creates two
+  shipments.
+- **Cancel**: cancels the shipment, at the carrier first when possible. Its units go back to "left to ship" and the
+  stock does not change.
+- **Mark as failed**: only after you check that the shipment is not in the carrier portal. Its units can be shipped
+  again.
+- **Events**: the history of the shipment.
+
+**Shipping address**\
+Change the delivery address, the pickup point or the store from this section. It is locked once the order has
+shipments, while a shipment is pending, and when the order is cancelled or archived.
+
+### Invoices
+**Generate invoice**\
+Opens the selection of what to invoice. Tick:
+- the **Products**: whole units with the discounts applied to them;
+- the **Shipping**: whole shipping charges;
+- the **Discounts**: the order and shipping discounts;
+- the **Payments** that this invoice covers.
+
+The "Invoice total" must equal the "Selected payments" to the cent, and the "Difference" must be zero. Click
+"Generate". The customer receives the "Invoice available" e-mail with the PDF.
+
+<Warning>
+An invoice never takes part of a unit or part of a shipping charge. Once an item is invoiced, it is locked forever: it
+is never edited, removed or invoiced again. To take it back, register a refund (and a return if it was delivered) and
+issue a credit note. Credit notes are never automatic.
+</Warning>
+
+Each document shows its number, type, date, total and status ("Pending", "Issued", "Failed" or "Uncertain"). Its
+actions are:
+- **Download PDF**.
+- **Reconcile**: looks the document up at the billing provider when its outcome is unknown.
+- **Mark as failed**: only after you confirm in the billing provider that the document does not exist.
+- **Credit note**: issues a credit note on this invoice. Choose the "Reason":
+  - **Return**: credits returned units, which are not invoiced again;
+  - **Correction**: cancels the whole invoice, so its products, shipping and payments can be invoiced again;
+  - **Shipping adjustment**: credits shipping invoiced above what the order now charges.
+- **Read more**: the message of the billing provider.
+
+**Billing address**\
+Change the billing address from this section. It is locked once the order has an invoice, and when the order is
+cancelled or archived.
+
+### Returns
+**Register return**\
+**Step 1**: Click "Register return".\
+**Step 2**: Set the "Quantity to return" of each shipped product, and tick "Return to stock" to put the units back.\
+**Step 3**: Type the "Reason" and the "Notes".\
+**Step 4**: Check the "Value to refund" and click "Register return".
+
+A return does not refund by itself. Click "Refund now" in the result, or use "Refund" later.
+
+### Refunds and credits
+**Refund**\
+**Step 1**: Click "Refund".\
+**Step 2**: Choose "What is refunded":
+- **Overpayment**: money paid above the order total. The total does not change.
+- **Invoiced value**: tick the invoiced elements to give back, as whole product units and whole shipping lines. The
+  amount to refund is their sum, and the order total goes down by it.
+
+**Step 3**: Choose the "Reason" and type a "Description" (the customer sees it in the e-mails).\
+**Step 4**: Choose the "Refund method":
+- **Bank transfer**: you make the transfer yourself and type its reference. The module only records it.
+- **Store credit**: a store credit code is issued for the customer's e-mail, with "Valid until" and "Conditions".
+- **Stripe**: Stripe gives the money back to the customer's card. The status updates when Stripe confirms it.
+
+**Step 5**: Click "Review" and "Confirm refund".
+
+Each refund shows its reference, method, amount, date, status and actions:
+- **View**: the details and the refunded elements.
+- **Refresh status**, **Resume** and **Mark as failed**: for a Stripe refund with an unknown outcome. Check the Stripe
+  dashboard first.
+- **Credit note**: issues the credit note of an invoiced value refund. It credits exactly the refunded elements.
+- **Remove**: only when the money did not reach the customer. The order total goes back up.
+
+### Notifications
+Lists every e-mail sent for the order, with the recipient, the status ("Sent", "Failed", "Skipped" or "Sending") and the
+date. Click "Read more" to see why an e-mail failed, and "Resend" to send it again.
+
+### History
+A timeline of everything that happened on the order: creation, status changes, edits, payments, shipments, returns,
+refunds, invoices, promotions and e-mails. Each entry shows who did it: an admin, the storefront, a webhook or the
+system.
+
+### Archive and cancel
+**Archive**\
+Closes an order that is finished: fully shipped, every shipment delivered, nothing due and nothing to refund. An
+archived order can no longer be changed, and invoices can no longer be issued from it.
+
+**Cancel order**\
+Cancels an open order. Its stock is put back and store credit used on it returns to the voucher. No money is refunded
+automatically: refund any payment separately. The customer receives the "Order cancellation" e-mail.
+
+# File: backend/guides/ecommerce/promotions.mdx
+
+---
+title: "Promotions"
+description: "Create discount codes and automatic promotions with conditions, limits and gifts."
+---
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-promotions.png"
+/>
+
+The list shows every promotion with its name, code, method, status ("Active", "Scheduled", "Inactive" or "Expired"),
+validity and number of uses. Search by name or code.
+
+## Create a promotion
+Go to "Promotions" and click "Create promotion". The form has these sections, and the "Summary" describes the
+promotion in plain words as you fill it in.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-promotion-edit.png"
+/>
+
+**General information**\
+- **Internal name**: only shown in the admin, for example "Summer Sale 2026".
+- **Name shown to customers**: shown in e-mails and receipts, for each language. Without it, they show "Promotion".
+- **Description**: an internal note.
+- **Priority**: from −1000 to 1000. Higher goes first when two combinations tie.
+
+**Method**\
+- **Automatic**: applied by itself when the conditions are met.
+- **Code**: the customer enters a code at checkout, for example `SUMMER10`. It has 3 to 40 characters (letters,
+  digits, hyphens or underscores) and is saved in upper case.
+- **Campaign identifier**: an optional label for reports. It never works as a code.
+
+**Validity**\
+"Starts" and "Ends (optional)", in the store time zone.
+
+**Eligibility**\
+"All customers" or "Specific customers". For specific customers, search by name or e-mail and add up to 1000.
+
+**Conditions**\
+Without conditions, the promotion applies to any cart. Add conditions in scenarios: the promotion applies when every
+condition of at least one scenario holds. Click "Add condition" to add one to a scenario (AND), or "Add scenario" for
+another set (OR). The conditions are:
+- **Cart subtotal** and **Cart subtotal between**: the items at their original price, without shipping or gifts;
+- **Cart contains**: any of, all of or none of some products or variants;
+- **Quantity of products**: the units of some products;
+- **Total number of items**;
+- **Number of different products**;
+- **Customer e-mail**: is, is not, contains or does not contain a value.
+
+**Benefits**\
+Add between 1 and 10 benefits:
+- **Product discount (%)** and **Product discount (fixed amount)**: on the products you choose. A fixed amount applies
+  "To each unit" or "To the set (split between the units)". "Maximum discounted units" limits it.
+- **Buy X get Y**: see below.
+- **Order discount (%)** and **Order discount (fixed amount)**: on the whole order.
+- **Free shipping**, **Shipping discount (%)** and **Shipping discount (fixed amount)**: "Maximum shipping covered (€)"
+  limits it.
+
+**Limits**\
+"Total uses", "Uses per customer" and "Repetitions per order". Empty means no limit.
+
+**Stacking**\
+Whether the promotion combines with others. "Exclusive" never combines. Otherwise, tick "Combines with product
+discounts", "Combines with order discounts" and "Combines with shipping discounts". Two promotions combine only when
+each allows the other's class.
+
+**Usage**\
+The orders that used the promotion, with the customer, the discount and the date.
+
+Click "Save", then "Activate". A promotion is only applied while it is active and valid.
+
+## Buy X get Y
+**What the customer buys**\
+The products that count toward the purchase, the "Quantity", and an optional "Minimum spent on these items (€,
+optional)".
+
+**What the customer gets**\
+- **Items in the cart**: items the customer already added to the cart get the reward.
+- **A gift added to the order**: a gift line from the "Gift variants (up to 20)" you choose. When there are several,
+  the customer picks one.
+
+**Reward**\
+"Free", "Percentage off" or "Fixed amount off each".
+
+<Note>
+Each benefit of a promotion is independent. The "buy" requirement of a Buy X get Y benefit only gates its own gift or
+reward. The other benefits of the same promotion still apply when their own conditions hold. The "buy" requirement
+always applies, even when the promotion has no conditions.
+</Note>
+
+## Deactivate or delete
+Click "Deactivate" to stop applying a promotion. You can only delete a promotion that no order used, so the orders keep
+their history.
+
+# File: backend/guides/ecommerce/emails.mdx
+
+---
+title: "Customer emails"
+description: "See which emails the store sends to customers and when."
+---
+
+The module sends each e-mail automatically when its event happens, in the customer's language, through the active
+e-mail service. You can see and resend every order e-mail in the order's "Notifications" section. See the full list of
+e-mails and when each one is sent in [Email templates](/backend/guides/ecommerce/settings#email-templates).
+
+A few rules apply:
+- An e-mail never undoes the action that triggered it. If it fails, the order records it, and you can resend it.
+- Shipment e-mails are skipped when the order is no longer open.
+- Invoice and credit note e-mails carry the PDF and are only sent for issued documents.
+- A Stripe refund marked as failed by an admin does not e-mail the customer.
+
 # File: frontend/introduction.mdx
 
 ---
@@ -2272,6 +3395,2540 @@ export default async function (page: Page): Promise<void> {
 
 The framework runs this function on the server before rendering the page, ensuring your data is ready when the component loads.
 
+
+# File: frontend/guides/ecommerce/overview.mdx
+
+---
+title: "Overview"
+description: "Learn how your storefront talks to the e-commerce module: the BFF, the headers, the sessions and the account modes."
+---
+
+This guide shows you how to build a full online store on top of the e-commerce module of the Littlebox Strapi Suite plugin, using the Littlebox Strapi Frontend framework (Next.js App Router). It covers the catalog, the cart, shipping, promotions, checkout, Stripe payments and customer accounts, and it documents every endpoint of the storefront API.
+
+<Note>
+  This guide covers the frontend only. Read the [backend e-commerce guide](/backend/guides/ecommerce/overview) to activate the
+  module and to set up products, markets, shipping methods, promotions, Stripe, email and customer accounts in the
+  admin panel.
+</Note>
+
+<Warning>
+  Every code sample in this guide is an example. None of it is part of the framework core. Copy it, adapt it to your
+  project, and review it before you go live.
+</Warning>
+
+## How It Works
+
+The storefront API works **server to server only**. Your Next.js server acts as the store's BFF (backend for frontend): a small server layer that sits between the browser and Strapi. The browser talks only to your Next.js app. Your Next.js app talks to Strapi.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant N as Next.js (BFF)
+  participant S as Strapi (storefront API)
+  participant P as Stripe
+  B->>N: Page request or Server Action (cookies)
+  N->>S: API call (API token, session headers, client IP)
+  S-->>N: JSON
+  N-->>B: HTML or action result
+  B->>P: Pays on Stripe Checkout
+  P->>S: Webhook (payment result)
+  P-->>B: Returns to your success page
+```
+
+Keep these rules in mind:
+
+- **The browser never sees the API token** and never calls Strapi. The storefront routes have no CORS setup on purpose. Do not add your storefront domain to `strapi::cors` for them.
+- **Every request carries the API token** in the `Authorization` header.
+- **Sessions live in cookies on your domain.** Your Next.js server stores the session tokens in httpOnly cookies and forwards them to Strapi in headers.
+- **The server is the only source of truth for money.** Strapi prices every cart and every order again from the catalog. It ignores any price, discount, total or stock value you send.
+
+### Base URL
+
+All storefront routes live under:
+
+```text
+{API_BASE_URL}/api/littlebox-strapi-suite/ecommerce/storefront
+```
+
+For example, the product list is `GET {API_BASE_URL}/api/littlebox-strapi-suite/ecommerce/storefront/products`. The Stripe webhook route that Strapi handles by itself is `POST {API_BASE_URL}/api/littlebox-strapi-suite/ecommerce/stripe/webhook`.
+
+Every route answers `404 Not Found` while the e-commerce module is off, as if it did not exist. Strapi checks this before the API token, so even a request without a token gets `404`.
+
+## Before You Start
+
+Check the items below in the admin panel. The [backend e-commerce guide](/backend/guides/ecommerce/overview) explains each one.
+
+<Steps>
+  <Step title="Activate the e-commerce module">
+    Every storefront route answers `403` until the module is active.
+  </Step>
+  <Step title="Generate the storefront API token">
+    In the e-commerce module, open **Settings → API** and click **Generate token**. Copy the token right away: the
+    admin shows it only once. Click **Regenerate** to rotate it. The old token stops working at once, so deploy the
+    new one straight away.
+  </Step>
+  <Step title="Set the storefront URL">
+    In **Settings → General**, fill in the storefront URL (for example `https://shop.example.com`). Stripe return
+    URLs and every account email link use it. Without it, payment links answer `503 STOREFRONT_URL_MISSING` and
+    account emails are not sent.
+  </Step>
+  <Step title="Choose the markets and shipping methods">
+    The store ships only to its markets (**Settings → General**). Each shipping method or carrier serves some of
+    them.
+  </Step>
+  <Step title="Set up Stripe and email">
+    Configure Stripe (payments) and Resend (emails) in the module settings. Add the Stripe webhook in your Stripe
+    dashboard, pointing at the webhook route above.
+  </Step>
+  <Step title="Choose the customer accounts mode">
+    In **Settings → General → Customer accounts**, choose guest only, registered only, or both. See
+    [Customer accounts modes](#customer-accounts-modes).
+  </Step>
+</Steps>
+
+### Environment Variables
+
+Add one variable to the `.env.local` file of the framework:
+
+```bash .env.local
+# Already used by the framework
+API_BASE_URL=http://localhost:1337
+API_TOKEN=YOUR_READ_ONLY_TOKEN
+REQUEST_REVALIDATE=60
+
+# New: the token you generated in the e-commerce Settings → API
+STOREFRONT_API_TOKEN=YOUR_STOREFRONT_API_TOKEN
+```
+
+<Warning>
+  The framework's `API_TOKEN` is a read only token for pages, menus and translations. The storefront API refuses it
+  with `403`. Only the token generated in the e-commerce settings passes. Never prefix the storefront token with
+  `NEXT_PUBLIC_`: that would ship it to the browser.
+</Warning>
+
+## Request Headers
+
+Your BFF builds every request header itself. Never copy a header that the browser sent.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer YOUR_STOREFRONT_API_TOKEN`. Required on every route. A missing, wrong, expired or read only token gets
+  `403`.
+</ParamField>
+
+<ParamField header="X-Checkout-Session" type="string">
+  The guest checkout session token. Required on the cart, quote, discount, store credit, checkout email
+  verification and order routes when the visitor is not logged in. Optional on `POST /checkout/session`. Also
+  required by register, verify email, login and reset password, which run on a guest session.
+</ParamField>
+
+<ParamField header="X-Customer-Token" type="string">
+  The login session token (a JWT) of a logged in customer. Required on every private account route. When you send
+  it together with `X-Checkout-Session` and it is valid, the login session wins. When it is invalid, expired or
+  revoked, Strapi answers `401 CUSTOMER_SESSION_INVALID` and never falls back to the guest session.
+</ParamField>
+
+<ParamField header="X-Storefront-Client-IP" type="string">
+  The IP address of the browser you serve: one IPv4 or IPv6 address. Strapi uses it for rate limits and stores it in
+  the customer activity log.
+</ParamField>
+
+<ParamField header="X-Storefront-Client-User-Agent" type="string">
+  The browser's `User-Agent`. Strapi stores it (cut to 255 characters) on the customer's login sessions and in the
+  customer activity log, so the store owner and the customer see which device did what.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type="string">
+  Required on `POST /orders`. 8 to 100 characters from `A-Z a-z 0-9 _ : -`, one per checkout attempt. See
+  [Idempotency keys](/frontend/guides/ecommerce/checkout#idempotency-keys).
+</ParamField>
+
+### The Client IP and User Agent
+
+The BFF must **always overwrite** `X-Storefront-Client-IP` and `X-Storefront-Client-User-Agent` with the real values of the browser it serves:
+
+- Read the IP from the header **your own infrastructure** sets and trusts. On Vercel, `x-forwarded-for` holds the client IP. Behind your own Nginx or load balancer, set a header such as `X-Real-IP` from the connection address and read that one. Never trust a value a browser can write.
+- Send a single address. Strapi treats a list, a zone id or any text as missing.
+- Strapi never reads `X-Forwarded-For` or other proxy headers for its limits, because any client can forge them.
+
+When the header is missing or invalid, Strapi applies only the per session and per email limits. A few rules (opening a session, register, login, resend, forgot password and the email link routes) then count in **one shared bucket for the whole store**, so a BFF that forgets the header soon gets `429` for every visitor. Strapi counts an IPv4 mapped IPv6 address (`::ffff:203.0.113.7`) as the IPv4 address, and any other IPv6 address by its `/64` prefix.
+
+<Tip>
+  Leave both client headers out only on catalog requests that Next.js caches (build time or ISR). There is no browser
+  behind those requests, and the catalog limit simply does not apply without an IP.
+</Tip>
+
+## Sessions and Cookies
+
+The storefront API knows two kinds of sessions.
+
+| Session | Header | What it holds | Lifetime |
+|---|---|---|---|
+| Guest checkout session | `X-Checkout-Session` | the guest's cart, the checkout email verification, the orders placed with it | set in **Settings → General** (`checkoutSessionTtlHours`, 1 to 720 hours, default 168). Counted from creation, never extended. |
+| Login session | `X-Customer-Token` | the logged in customer (the cart lives on the account) | 30 days without use, 90 days at most. No refresh. |
+
+### Store the Tokens in Cookies
+
+Keep both tokens in cookies that only your server reads:
+
+- `HttpOnly`, so no script can read them.
+- `Secure`, so they travel over HTTPS only.
+- `SameSite=Lax` and `Path=/`.
+- `Expires` set to the `expiresAt` the API returns.
+
+Never put a token in `localStorage`, in a client component prop or in a URL.
+
+<Warning>
+  **Protect against CSRF.** `SameSite=Lax` alone is not enough. Next.js Server Actions compare the `Origin` header
+  with the host for you. If you write Route Handlers that change data (cart, codes, orders, account), check the
+  `Origin` header or an anti CSRF token yourself.
+</Warning>
+
+### Open the Guest Session Lazily
+
+Open the guest checkout session only when the visitor **first needs one**: when they add a product to the cart, start the checkout, or open a login, register or email link page. Never open one on every page view. Crawlers and one time visitors would each create a session row, and each new session counts against the `session.create` limit (20 per hour per IP).
+
+A few more rules:
+
+- Call `POST /checkout/session` only when you have no cookie, or after the API answered `401 SESSION_INVALID`.
+- Strapi keeps only a hash of the token. It returns the token **once**. Store it right away.
+- Strapi never tells apart a missing, malformed, unknown or expired session: all of them answer `401 SESSION_INVALID`. Drop the cookie, open a new session and rebuild the cart.
+- An expired session is emptied when it is next used. Orders are never cancelled because a session expired.
+
+### Login Sessions
+
+The login session token is a JWT (JSON Web Token): a signed string that identifies the session. Strapi never trusts it alone. On every request it checks the session row and the customer in the database, so a revoked session or a blocked customer stops working at once.
+
+- **Login merges the carts.** On login (and on email verification, which also logs the customer in), Strapi merges the guest cart into the account cart and retires the guest session. Drop the guest cookie after a login.
+- **The cart follows the customer.** While logged in, the cart lives on the account, so it is the same on every device.
+- **Logout.** Call `POST /account/logout`, drop the customer cookie, and open a new guest session lazily when the visitor needs one. The cart stays on the account.
+- **Stale tokens.** Any route except the catalog answers `401 CUSTOMER_SESSION_INVALID` for a dead login token. Drop the customer cookie and continue as a guest.
+- **Password change.** `POST /account/password` returns a **new token**. Replace the cookie with it, because the old token stops working.
+
+## Customer Accounts Modes
+
+The store owner picks one mode in **Settings → General → Customer accounts**. The catalog works the same way in every mode.
+
+| Endpoints | Guest only | Registered only | Both |
+|---|---|---|---|
+| Catalog (products, categories, collections) | API token only | API token only | API token only |
+| Open a guest session, pickup points | any session | any session | any session |
+| Register, verify email, resend, login, forgot and reset password, confirm email change | `403 ACCOUNTS_DISABLED` | allowed | allowed |
+| Private area (me, orders, sessions, password, email change, logout) | `403 ACCOUNTS_DISABLED` | login session | login session |
+| Cart, quote, discounts, store credit, checkout email verification, create order | guest session | login session (a guest gets `401 LOGIN_REQUIRED`) | guest or login session |
+| Payment link and order status of an existing order | guest session | guest or login session | guest or login session |
+
+Rules behind the table:
+
+- You can always open a guest session, in every mode. In registered only mode, the guest session serves only the login, register and email link routes.
+- A valid login session wins over a guest session.
+- An invalid login token on any non catalog route answers `401 CUSTOMER_SESSION_INVALID`.
+- In guest only mode, Strapi ignores `X-Customer-Token` on every route except the account routes, which answer `403 ACCOUNTS_DISABLED`.
+- Payment link and order status stay open to guest sessions in every mode, so a guest can still pay an order placed before the owner switched to registered only.
+- Accounts need the encryption key and the password pepper on the Strapi server. Without them, account routes answer `503 ACCOUNTS_UNAVAILABLE`.
+
+<Tip>
+  The API has no endpoint that tells you the current mode. Mirror it in an environment variable (for example
+  `STORE_ACCOUNTS_MODE=BOTH`) to show or hide the login links, and still handle `ACCOUNTS_DISABLED` and
+  `LOGIN_REQUIRED` in case the owner changes it.
+</Tip>
+
+## Money, Taxes, Locales and Images
+
+- **Money is integer cents in EUR, VAT included.** `2500` means €25.00. Every answer that carries money also carries `currency: "EUR"`. Divide by 100 only to display.
+- **Taxes.** Variants carry `taxRate` (a percentage such as `23`). Quotes carry a `taxes` breakdown per rate: `{ rate, base, vat, gross }`, all in cents.
+- **Locales.** Catalog routes and cart bodies take a `locale` that must be one of the Strapi locales. An empty value means the default locale. An unknown one answers `400 invalid_locale`. Texts fall back to the default locale when a translation is missing.
+- **Images.** `PublicImage` is `{ url, width, height, alt, cover }`. With a cloud upload provider, `url` is absolute. With Strapi's local provider it is a relative `/uploads/...` path. The framework already rewrites `/uploads/*` to Strapi in `next.config.ts`, so these paths work as they are. Keep that rewrite: the store logo in emails also points at `{storefrontUrl}/uploads/...`.
+- **Galleries.** Images come in the order the admin set. Exactly one image of a gallery has `cover: true`. Show the gallery in the given order and use the cover for thumbnails.
+
+```ts src/lib/store/money.ts
+export function formatMoney(cents: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
+}
+```
+
+# File: frontend/guides/ecommerce/bff.mdx
+
+---
+title: "Build the BFF in Next.js"
+description: "Set up the server layer of your Next.js app that calls the storefront API."
+---
+
+## Suggested Structure
+
+The framework renders CMS pages through the catch all route `app/(pages)/[...slug]`. Static folders win over a catch all, so put the store in its own route group next to it.
+
+```text
+src/
+├── lib/store/
+│   ├── client.ts          # fetch wrapper: token, session and client headers, errors
+│   ├── session.ts         # cookies, lazy guest session, recovery from dead tokens
+│   ├── catalog.ts         # cached catalog reads
+│   ├── cart.ts            # cart body helper
+│   ├── money.ts
+│   └── types.ts
+└── app/(store)/
+    ├── shop/
+    │   ├── page.tsx                       # product list (search, filters, sort, pages)
+    │   ├── products/[slug]/page.tsx       # product page
+    │   ├── categories/[slug]/page.tsx     # category page
+    │   └── collections/[slug]/page.tsx    # collection page
+    ├── cart/
+    │   ├── page.tsx
+    │   └── actions.ts                     # add, update, remove, codes, gifts, shipping
+    ├── checkout/
+    │   ├── page.tsx                       # address, shipping, pickup, review, pay
+    │   ├── actions.ts                     # verification code, store credit, place order, pay
+    │   ├── success/page.tsx               # Stripe success return
+    │   └── cancel/page.tsx                # Stripe cancel return
+    └── account/
+        ├── page.tsx                       # profile
+        ├── actions.ts
+        ├── login/page.tsx
+        ├── register/page.tsx
+        ├── verify-email/page.tsx          # link from the verification email
+        ├── reset-password/page.tsx        # link from the reset email (also the forgot form)
+        ├── confirm-email/page.tsx         # link from the email change email
+        ├── orders/page.tsx
+        ├── orders/[publicId]/page.tsx
+        └── security/page.tsx              # password, email change, sessions
+```
+
+<Note>
+  A store route shadows a CMS page with the same slug. Do not create CMS pages called `shop`, `cart`, `checkout` or
+  `account`.
+</Note>
+
+## Keep the Visitor's Language on Store Pages
+
+The framework's `proxy.ts` sets the `NEXT_LOCALE` cookie from the first path segment, or to the default locale when there is none. Store pages have no locale prefix (`/cart`, `/checkout/success`, `/account/verify-email`), so the proxy would switch every visitor back to the default language. Change `proxy.ts` so it keeps the current cookie on store paths:
+
+```ts src/proxy.ts
+import { NextRequest, NextResponse } from "next/server";
+const PUBLIC_FILE = /\.(.*)$/;
+const STORE_PATHS = ["/shop", "/cart", "/checkout", "/account"];
+
+export async function proxy(req: NextRequest) {
+  if (
+    req.nextUrl.pathname.startsWith("/_next") ||
+    req.nextUrl.pathname.includes("/api/") ||
+    PUBLIC_FILE.test(req.nextUrl.pathname)
+  ) {
+    return;
+  }
+  const data: { locales: string[]; default: string } = await fetch(
+    `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/modules/locales`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${process.env.API_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+    },
+  ).then((res) => res.json());
+  const path = req.nextUrl.pathname.split("/");
+  const pathLocale = data.locales.find((locale: string) => locale === path[1]);
+  const isStorePath = STORE_PATHS.some(
+    (p) => req.nextUrl.pathname === p || req.nextUrl.pathname.startsWith(`${p}/`),
+  );
+  const current = req.cookies.get("NEXT_LOCALE")?.value;
+  const kept = isStorePath && current && data.locales.includes(current) ? current : undefined;
+  const locale = pathLocale || kept || data.default;
+  const response = NextResponse.next();
+  response.cookies.set("NEXT_LOCALE", locale);
+  return response;
+}
+```
+
+To switch language on a store page, set the cookie and refresh. On a product page, also move to the product's slug in the new language (the product answer carries `slugs`).
+
+```tsx src/app/components/store-language-switcher.tsx
+"use client";
+
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
+import { useLocale } from "@/app/core/contexts/locale";
+
+export default function StoreLanguageSwitcher({ slugs }: { slugs?: Record<string, string> }) {
+  const router = useRouter();
+  const { get, current } = useLocale();
+  function change(locale: string) {
+    Cookies.set("NEXT_LOCALE", locale, { path: "/" });
+    if (slugs?.[locale]) router.push(`/shop/products/${slugs[locale]}`);
+    router.refresh();
+  }
+  return (
+    <select value={current} onChange={(e) => change(e.target.value)}>
+      {get().map((locale) => (
+        <option key={locale} value={locale}>
+          {locale.toUpperCase()}
+        </option>
+      ))}
+    </select>
+  );
+}
+```
+
+<Tip>
+  Crawlers have no cookie, so they always see store pages in the default language. If you need product pages indexed
+  in several languages, add a locale segment to the store routes (for example `/pt/shop/...`) and pass that locale to
+  the API instead of the cookie.
+</Tip>
+
+## The API Client
+
+This helper adds the token, the session headers and the client headers to every call, and turns error answers into a typed error. Install `server-only` (`npm install server-only`) so a client component can never import it by mistake.
+
+```ts src/lib/store/client.ts
+import "server-only";
+import { headers } from "next/headers";
+
+const BASE_URL = `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/ecommerce/storefront`;
+
+export type StoreIssue = { path: string; code: string; detail?: string };
+export type StoreAuth = { checkout?: string | null; customer?: string | null };
+
+export class StoreApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null,
+    readonly errors: StoreIssue[] = [],
+    readonly retryAfter: number | null = null,
+    readonly reason: string | null = null,
+  ) {
+    super(code ?? `Storefront API answered ${status}`);
+  }
+}
+
+type StoreFetchOptions = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  query?: Record<string, string | number | null | undefined>;
+  body?: unknown;
+  auth?: StoreAuth;
+  idempotencyKey?: string;
+  /** Catalog only: cache the answer for this many seconds (no session or client headers). */
+  revalidate?: number;
+};
+
+/** The browser's IP and user agent. Adapt the IP header to what YOUR hosting sets and trusts. */
+async function clientHeaders(): Promise<Record<string, string>> {
+  const h = await headers();
+  const ip = h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+  const userAgent = h.get("user-agent") ?? "";
+  return {
+    ...(ip ? { "X-Storefront-Client-IP": ip } : {}),
+    ...(userAgent ? { "X-Storefront-Client-User-Agent": userAgent } : {}),
+  };
+}
+
+export async function storeFetch<T>(path: string, options: StoreFetchOptions = {}): Promise<T> {
+  const { method = "GET", query, body, auth, idempotencyKey, revalidate } = options;
+  const url = new URL(`${BASE_URL}${path}`);
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
+  }
+  const cached = revalidate !== undefined;
+  const requestHeaders: Record<string, string> = {
+    Authorization: `Bearer ${process.env.STOREFRONT_API_TOKEN}`,
+    Accept: "application/json",
+    ...(cached ? {} : await clientHeaders()),
+  };
+  if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
+  if (!cached && auth?.checkout) requestHeaders["X-Checkout-Session"] = auth.checkout;
+  if (!cached && auth?.customer) requestHeaders["X-Customer-Token"] = auth.customer;
+  if (idempotencyKey) requestHeaders["Idempotency-Key"] = idempotencyKey;
+
+  const response = await fetch(url, {
+    method,
+    headers: requestHeaders,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    ...(cached ? { next: { revalidate } } : { cache: "no-store" as const }),
+  });
+  if (response.status === 204) return undefined as T;
+  const json = await response.json().catch(() => null);
+  if (!response.ok) {
+    const details = json?.error?.details ?? {};
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    throw new StoreApiError(
+      response.status,
+      details.code ?? null,
+      details.errors ?? [],
+      retryAfter > 0 ? retryAfter : null,
+      details.reason ?? null,
+    );
+  }
+  return json as T;
+}
+```
+
+## Sessions and Cookies Helper
+
+Next.js lets you **write** cookies only in Server Actions and Route Handlers. Server Components can only read them. So open sessions and drop dead tokens inside actions, and treat a `401` in a Server Component as "no session" for that render.
+
+```ts src/lib/store/session.ts
+import "server-only";
+import { cookies } from "next/headers";
+import { storeFetch, StoreApiError, type StoreAuth } from "./client";
+
+export const CHECKOUT_COOKIE = "store_checkout";
+export const CUSTOMER_COOKIE = "store_customer";
+
+const cookieOptions = (expiresAt: string) => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  expires: new Date(expiresAt),
+});
+
+/** Reads both tokens. Works everywhere, Server Components included. */
+export async function readAuth(): Promise<StoreAuth> {
+  const jar = await cookies();
+  return {
+    checkout: jar.get(CHECKOUT_COOKIE)?.value ?? null,
+    customer: jar.get(CUSTOMER_COOKIE)?.value ?? null,
+  };
+}
+
+/* The functions below write cookies: call them from Server Actions or Route Handlers only. */
+
+export async function saveCustomerToken(token: string, expiresAt: string) {
+  (await cookies()).set(CUSTOMER_COOKIE, token, cookieOptions(expiresAt));
+}
+
+export async function dropCustomerToken() {
+  (await cookies()).delete(CUSTOMER_COOKIE);
+}
+
+export async function dropCheckoutToken() {
+  (await cookies()).delete(CHECKOUT_COOKIE);
+}
+
+/** Opens a new guest checkout session and stores its token. */
+async function openGuestSession(): Promise<string> {
+  const opened = await storeFetch<{ token: string; expiresAt: string }>("/checkout/session", { method: "POST" });
+  (await cookies()).set(CHECKOUT_COOKIE, opened.token, cookieOptions(opened.expiresAt));
+  return opened.token;
+}
+
+/**
+ * Runs a call with the session it needs and recovers once from a dead token.
+ * - "checkout": the login session when there is one, otherwise a guest session (opened lazily).
+ * - "guest": always a guest session (register, login, verify email, reset password).
+ * Pass `retry: false` when repeating the call on a brand new session makes no sense (orders).
+ */
+export async function withSession<T>(
+  need: "checkout" | "guest",
+  call: (auth: StoreAuth) => Promise<T>,
+  { retry = true }: { retry?: boolean } = {},
+): Promise<T> {
+  let { checkout, customer } = await readAuth();
+  for (let attempt = 0; ; attempt++) {
+    if ((need === "guest" || !customer) && !checkout) checkout = await openGuestSession();
+    try {
+      return await call(need === "guest" ? { checkout } : { checkout, customer });
+    } catch (error) {
+      if (!retry || attempt > 0 || !(error instanceof StoreApiError) || error.status !== 401) throw error;
+      if (error.code === "SESSION_INVALID") {
+        await dropCheckoutToken();
+        checkout = null;
+      } else if (error.code === "CUSTOMER_SESSION_INVALID") {
+        await dropCustomerToken();
+        customer = null;
+      } else {
+        throw error;
+      }
+    }
+  }
+}
+```
+
+A small result type keeps Server Actions friendly to client components. Next.js hides the message of an error thrown by a Server Action in production, so return the error instead of throwing it.
+
+```ts src/lib/store/result.ts
+import { StoreApiError, type StoreIssue } from "./client";
+
+export type ActionResult<T = undefined> =
+  | { ok: true; data: T }
+  | { ok: false; status: number; code: string | null; errors: StoreIssue[]; retryAfter: number | null };
+
+export function toActionError(error: unknown): ActionResult<never> {
+  if (error instanceof StoreApiError) {
+    return { ok: false, status: error.status, code: error.code, errors: error.errors, retryAfter: error.retryAfter };
+  }
+  console.error(error);
+  return { ok: false, status: 500, code: null, errors: [], retryAfter: null };
+}
+```
+
+## Shared Types
+
+```ts src/lib/store/types.ts
+export type PublicImage = { url: string; width: number; height: number; alt: string; cover: boolean };
+export type CategoryRef = { id: number; name: string; slug: string };
+export type Pagination = { page: number; pageSize: number; total: number; pageCount: number };
+
+export type ProductListItem = {
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  image: PublicImage | null;
+  priceMin: number;
+  priceMax: number;
+  compareAtPriceMin: number | null;
+  currency: "EUR";
+  available: boolean;
+  category: (CategoryRef & { path: CategoryRef[] }) | null;
+  tags: { id: number; name: string }[];
+};
+
+export type Variant = {
+  id: number;
+  option: string;
+  sku: string;
+  price: number;
+  compareAtPrice: number | null;
+  taxRate: number;
+  available: boolean;
+  images: PublicImage[];
+};
+
+export type Product = Omit<ProductListItem, "image"> & {
+  slugs: Record<string, string>;
+  description: string;
+  images: PublicImage[];
+  variants: Variant[];
+};
+
+export type GiftChoice = number | number[];
+
+export type StoredCart = {
+  lines: { variantId: number; quantity: number }[];
+  promotionCodes: string[];
+  giftChoices: Record<string, GiftChoice>;
+  email: string | null;
+  destination: { country: string; postalCode?: string } | null;
+  shippingMethod: { providerId: string; serviceId: string } | null;
+  locale: string | null;
+};
+
+export type PickupStore = {
+  id: string;
+  name: string;
+  address: string;
+  address2: string | null;
+  postalCode: string;
+  city: string;
+  country: string;
+};
+
+export type ShippingOption = {
+  providerId: string;
+  serviceId: string;
+  name: string;
+  price: number;
+  estimatedDays: number | null;
+  requiresPickupPoint?: true;
+  pickupPoints?: PickupStore[];
+};
+
+export type CodeStatus =
+  | "APPLIED"
+  | "NOT_FOUND"
+  | "NOT_ELIGIBLE"
+  | "EMAIL_NOT_VERIFIED"
+  | "EXPIRED"
+  | "USAGE_LIMIT_REACHED"
+  | "CONDITIONS_NOT_MET"
+  | "CONFLICT"
+  | "NO_BENEFIT"
+  | "AWAITING_SHIPPING"
+  | "GIFT_UNAVAILABLE";
+
+export type Quote = {
+  lines: {
+    variantId: number;
+    productId: number;
+    sku: string;
+    name: string;
+    option: string | null;
+    imageUrl: string | null;
+    unitPrice: number;
+    unitDiscount: number;
+    quantity: number;
+    total: number;
+    tax: number;
+    isGift: boolean;
+    promotionIds: number[];
+  }[];
+  promotions: {
+    promotionId: number;
+    name: string;
+    code: string | null;
+    amount: number;
+    classes: ("PRODUCT_DISCOUNT" | "ORDER_DISCOUNT" | "SHIPPING_DISCOUNT")[];
+  }[];
+  codes: { code: string; status: CodeStatus; message: string }[];
+  giftOptions: {
+    promotionId: number;
+    benefitIndex: number;
+    quantity: number;
+    repetitions: number;
+    selected: number[];
+    selectedVariantId: number | null;
+    variants: {
+      variantId: number;
+      sku: string;
+      name: string;
+      option: string | null;
+      imageUrl: string | null;
+      available: boolean;
+    }[];
+  }[];
+  unavailableGifts: { promotionId: number; name: string; code: string | null }[];
+  totals: {
+    itemsOriginal: number;
+    productDiscount: number;
+    subtotal: number;
+    orderDiscount: number;
+    shippingOriginal: number | null;
+    shippingDiscount: number;
+    shippingTotal: number | null;
+    total: number;
+    totalDiscount: number;
+  };
+  taxes: { rate: number; base: number; vat: number; gross: number }[];
+  currency: "EUR";
+  shippingOptions: ShippingOption[] | null;
+  selectedShipping: ShippingOption | null;
+};
+
+export type PaymentResult = "PAID" | "PROCESSING" | "UNPAID" | "CANCELLED";
+
+export type OrderStatus = {
+  publicId: string;
+  reference: string;
+  createdAt: string | null;
+  locale: string;
+  orderStatus: "OPEN" | "ARCHIVED" | "CANCELLED";
+  paymentStatus: "PENDING" | "PARTIALLY_PAID" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED" | "REFUND_DUE";
+  paymentResult: PaymentResult;
+  currency: "EUR";
+  totals: {
+    itemsOriginal: number;
+    productDiscount: number;
+    subtotal: number;
+    orderDiscount: number;
+    shippingTotal: number;
+    total: number;
+    paid: number;
+    due: number;
+  };
+  lines: {
+    name: string;
+    option: string | null;
+    sku: string;
+    quantity: number;
+    unitPrice: number;
+    unitDiscount: number;
+    total: number;
+    isGift: boolean;
+  }[];
+  promotions: { name: string; amount: number }[];
+  shipping: { name: string } | null;
+};
+
+export type AccountProfile = {
+  id: number;
+  email: string;
+  pendingEmail: string | null;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  locale: string | null;
+  createdAt: string | null;
+};
+```
+
+# File: frontend/guides/ecommerce/catalog.mdx
+
+---
+title: "Catalog"
+description: "List and show products, categories and collections."
+---
+
+Catalog routes need only the API token. They never read the session headers, so you can cache them with the framework's `REQUEST_REVALIDATE` value. Rate limit: `catalog`, 600 requests per minute per client IP.
+
+```ts src/lib/store/catalog.ts
+import "server-only";
+import { cache } from "react";
+import { storeFetch, StoreApiError } from "./client";
+import type { Pagination, Product, ProductListItem } from "./types";
+
+const revalidate = Number(process.env.REQUEST_REVALIDATE ?? 60);
+
+export type ProductQuery = {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  sort?: string;
+  category?: string;
+  collection?: string;
+  tag?: string;
+  locale: string;
+};
+
+export const listProducts = cache((query: ProductQuery) =>
+  storeFetch<{ results: ProductListItem[]; pagination: Pagination }>("/products", { query, revalidate }),
+);
+
+export const getProduct = cache(async (slug: string, locale: string): Promise<Product | null> => {
+  try {
+    return await storeFetch<Product>(`/products/${encodeURIComponent(slug)}`, { query: { locale }, revalidate });
+  } catch (error) {
+    if (error instanceof StoreApiError && error.status === 404) return null;
+    throw error;
+  }
+});
+```
+
+<Note>
+  `available` in a cached answer can be a few seconds old. That is fine: every quote and every order checks the real
+  stock again.
+</Note>
+
+## List Products
+
+`GET /products`
+
+| Query | Type | Description |
+|---|---|---|
+| `page` | integer | Page number, from 1. Default `1`. |
+| `pageSize` | integer | 1 to 50. Default `24`. |
+| `search` | string | Matches the product name or a variant SKU (case insensitive, up to 100 characters; `%`, `_` and `\` are dropped). |
+| `sort` | string | `newest` (default), `oldest`, `name_asc`, `name_desc`, `price_asc` (lowest variant price), `price_desc` (highest), `best_selling` (units sold in paid orders over the last 90 days). Ties go to the newest. With `collection` and no `sort`, the collection's own order applies. |
+| `category` | string | A category slug. Matches the category **and its whole subtree**. |
+| `collection` | string | A collection slug. Matches the collection's products. |
+| `tag` | string | Comma separated tag ids (up to 50). Matches products with **any** of them. |
+| `locale` | string | A Strapi locale. Default: the default locale. |
+
+Filters combine with AND. Strapi looks up `category` and `collection` slugs in the request locale, then in the default locale. An unknown slug, an inactive collection, or an inactive category (or one under an inactive parent) answers `404 NOT_FOUND`. Unknown tag ids simply return an empty list. Tags have no slug: use the ids from the product answers.
+
+```json Response 200
+{
+  "results": [
+    {
+      "id": 12,
+      "slug": "littlebox-strapi-suite-t-shirt",
+      "name": "Littlebox Strapi Suite T-Shirt",
+      "shortDescription": "Soft organic cotton tee.",
+      "image": {
+        "url": "/uploads/t_shirt_black_9f1c2a.jpg",
+        "width": 1200,
+        "height": 1500,
+        "alt": "Littlebox Strapi Suite T-Shirt",
+        "cover": true
+      },
+      "priceMin": 2500,
+      "priceMax": 2900,
+      "compareAtPriceMin": 3200,
+      "currency": "EUR",
+      "available": true,
+      "category": {
+        "id": 4,
+        "name": "T-Shirts",
+        "slug": "t-shirts",
+        "path": [
+          { "id": 1, "name": "Apparel", "slug": "apparel" },
+          { "id": 4, "name": "T-Shirts", "slug": "t-shirts" }
+        ]
+      },
+      "tags": [{ "id": 7, "name": "Organic" }]
+    }
+  ],
+  "pagination": { "page": 1, "pageSize": 24, "total": 1, "pageCount": 1 }
+}
+```
+
+- `image` is the product's cover, else the cover of its first active variant.
+- `compareAtPriceMin` is the "was" price of the cheapest variant, only when it is higher than its price, else `null`.
+- `category` is `null` when the product has none, or when it or a parent is inactive. `path` runs from the root to the category itself, ready for a breadcrumb.
+
+Errors: `400` with `invalid_number` (`page`, `pageSize`), `invalid_sort`, `invalid` (`tag`, or a repeated `category` or `collection`), `invalid_locale`; `404 NOT_FOUND` for an unknown filter slug.
+
+```tsx src/app/(store)/shop/page.tsx
+import Link from "next/link";
+import { getLocale } from "next-intl/server";
+import { listProducts } from "@/lib/store/catalog";
+import { formatMoney } from "@/lib/store/money";
+
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; sort?: string; category?: string }>;
+}) {
+  const { page, search, sort, category } = await searchParams;
+  const locale = await getLocale();
+  const { results, pagination } = await listProducts({
+    page: Number(page) || 1,
+    search,
+    sort,
+    category,
+    locale,
+  });
+  return (
+    <main>
+      <ul>
+        {results.map((product) => (
+          <li key={product.id}>
+            <Link href={`/shop/products/${product.slug}`}>
+              {product.name} · {formatMoney(product.priceMin, locale)}
+              {!product.available && " · Sold out"}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Page {pagination.page} of {pagination.pageCount}
+      </p>
+    </main>
+  );
+}
+```
+
+## Get a Product
+
+`GET /products/:slug?locale=`
+
+Strapi looks the slug up in the request locale, then in the default locale. An unknown product, an inactive one, or one without active variants answers `404 NOT_FOUND`.
+
+```json Response 200
+{
+  "id": 12,
+  "slug": "littlebox-strapi-suite-t-shirt",
+  "slugs": { "en": "littlebox-strapi-suite-t-shirt", "pt": "t-shirt-littlebox-strapi-suite" },
+  "name": "Littlebox Strapi Suite T-Shirt",
+  "shortDescription": "Soft organic cotton tee.",
+  "description": "<p>Made from 100% organic cotton.</p>",
+  "images": [
+    { "url": "/uploads/t_shirt_black_9f1c2a.jpg", "width": 1200, "height": 1500, "alt": "Littlebox Strapi Suite T-Shirt", "cover": true }
+  ],
+  "currency": "EUR",
+  "priceMin": 2500,
+  "priceMax": 2900,
+  "compareAtPriceMin": 3200,
+  "available": true,
+  "category": { "id": 4, "name": "T-Shirts", "slug": "t-shirts", "path": [{ "id": 1, "name": "Apparel", "slug": "apparel" }, { "id": 4, "name": "T-Shirts", "slug": "t-shirts" }] },
+  "tags": [{ "id": 7, "name": "Organic" }],
+  "variants": [
+    {
+      "id": 31,
+      "option": "Black / M",
+      "sku": "LSS-TEE-BLK-M",
+      "price": 2500,
+      "compareAtPrice": 3200,
+      "taxRate": 23,
+      "available": true,
+      "images": [{ "url": "/uploads/t_shirt_black_9f1c2a.jpg", "width": 1200, "height": 1500, "alt": "Littlebox Strapi Suite T-Shirt", "cover": true }]
+    },
+    {
+      "id": 32,
+      "option": "White / XL",
+      "sku": "LSS-TEE-WHT-XL",
+      "price": 2900,
+      "compareAtPrice": null,
+      "taxRate": 23,
+      "available": false,
+      "images": [{ "url": "/uploads/t_shirt_white_41b7d0.jpg", "width": 1200, "height": 1500, "alt": "Littlebox Strapi Suite T-Shirt", "cover": true }]
+    }
+  ]
+}
+```
+
+- `description` is HTML that Strapi sanitizes on save against an allow list, so you can render it with `dangerouslySetInnerHTML`.
+- A variant without its own images carries the product images.
+- `slugs` holds the slug per locale. Use it for `hreflang` links and for the language switcher.
+- Use the variant `id` in the cart.
+
+```tsx src/app/(store)/shop/products/[slug]/page.tsx
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { getProduct } from "@/lib/store/catalog";
+import { formatMoney } from "@/lib/store/money";
+import AddToCart from "./add-to-cart";
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const locale = await getLocale();
+  const product = await getProduct(slug, locale);
+  if (!product) notFound();
+  return (
+    <main>
+      <h1>{product.name}</h1>
+      <div dangerouslySetInnerHTML={{ __html: product.description }} />
+      <ul>
+        {product.variants.map((variant) => (
+          <li key={variant.id}>
+            {variant.option} · {formatMoney(variant.price, locale)}
+            {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
+            <AddToCart variantId={variant.id} disabled={!variant.available} />
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+```
+
+## List Categories
+
+`GET /categories?locale=`
+
+Returns the tree of active root categories. An inactive category hides its whole subtree. `children` come in the admin's order (`position`).
+
+```json Response 200
+[
+  {
+    "id": 1,
+    "name": "Apparel",
+    "slug": "apparel",
+    "parentId": null,
+    "position": 0,
+    "children": [{ "id": 4, "name": "T-Shirts", "slug": "t-shirts", "parentId": 1, "position": 0, "children": [] }]
+  }
+]
+```
+
+## Get a Category
+
+`GET /categories/:slug?locale=`
+
+The same fields without `children`, plus `description`, `seoTitle` and `seoDescription` (`null` when empty) and `path` (the breadcrumb, root first). An unknown or inactive category, or one under an inactive parent, answers `404 NOT_FOUND`. List its products with `GET /products?category=:slug`.
+
+```json Response 200
+{
+  "id": 4,
+  "name": "T-Shirts",
+  "slug": "t-shirts",
+  "parentId": 1,
+  "position": 0,
+  "description": "Tees for every day.",
+  "seoTitle": "T-Shirts | Littlebox Strapi Suite Store",
+  "seoDescription": null,
+  "path": [
+    { "id": 1, "name": "Apparel", "slug": "apparel" },
+    { "id": 4, "name": "T-Shirts", "slug": "t-shirts" }
+  ]
+}
+```
+
+## List Collections
+
+`GET /collections?page=&pageSize=&locale=`
+
+Returns the active collections sorted by title, paginated like the products (`pageSize` 1 to 50, default 24).
+
+```json Response 200
+{
+  "results": [
+    {
+      "id": 2,
+      "title": "Summer Picks",
+      "slug": "summer-picks",
+      "description": "Light pieces for warm days.",
+      "seoTitle": null,
+      "seoDescription": null
+    }
+  ],
+  "pagination": { "page": 1, "pageSize": 24, "total": 1, "pageCount": 1 }
+}
+```
+
+## Get a Collection
+
+`GET /collections/:slug?locale=`
+
+Returns one collection with the same fields. An unknown or inactive collection answers `404 NOT_FOUND`. List its products with `GET /products?collection=:slug`. The API never exposes whether a collection is manual or automated, nor its rules.
+
+# File: frontend/guides/ecommerce/cart.mdx
+
+---
+title: "Cart"
+description: "Read, quote and update the cart."
+---
+
+The cart lives on the server: in the guest session, or on the account when the customer is logged in. You read it with `GET /cart` and you write it with `POST /cart/quote`, which saves the cart first and then prices it.
+
+<Warning>
+  `POST /cart/quote` **replaces the whole stored cart** with the body you send. Always send the full cart: lines,
+  promotion codes, gift choices, email, destination and shipping method. A field you leave out is cleared. The safe
+  pattern is: read the cart, change it, send it back.
+</Warning>
+
+Session: guest or login, following the [mode](/frontend/guides/ecommerce/overview#customer-accounts-modes). Rate limit: `cart.quote`.
+
+## Get the Cart
+
+`GET /cart`
+
+Returns the stored cart, not priced. A new session returns the empty cart.
+
+```json Response 200
+{
+  "lines": [{ "variantId": 31, "quantity": 2 }],
+  "promotionCodes": ["WELCOME10"],
+  "giftChoices": {},
+  "email": null,
+  "destination": { "country": "PT", "postalCode": "1000-001" },
+  "shippingMethod": { "providerId": "manual", "serviceId": "3" },
+  "locale": "en"
+}
+```
+
+## Quote the Cart
+
+`POST /cart/quote`
+
+| Field | Type | Description |
+|---|---|---|
+| `lines` | array, required | 0 to 100 lines of `{ variantId, quantity }`. Both are integers; `quantity` is 1 to 1000. An empty list returns an empty quote. |
+| `locale` | string | A Strapi locale. Default: the default locale. |
+| `email` | string or null | The guest's email, up to 254 characters. Some promotions depend on it. A logged in customer always uses the account email, so the API ignores this field. |
+| `promotionCodes` | string[] | Up to 5 codes of up to 40 characters. Codes are trimmed, upper cased and deduplicated. |
+| `giftChoices` | object | Up to 10 entries. See [Gifts](/frontend/guides/ecommerce/promotions#gifts-buy-x-get-y). |
+| `destination` | object or null | `{ country, postalCode? }`. `country` is an ISO code such as `PT` (2 upper case letters); `postalCode` is up to 20 characters. |
+| `shippingMethod` | object or null | `{ providerId, serviceId }` taken from `shippingOptions`. |
+
+Unknown fields are ignored.
+
+```json Request
+{
+  "lines": [{ "variantId": 31, "quantity": 2 }],
+  "locale": "en",
+  "email": null,
+  "promotionCodes": ["WELCOME10"],
+  "giftChoices": {},
+  "destination": { "country": "PT", "postalCode": "1000-001" },
+  "shippingMethod": { "providerId": "manual", "serviceId": "3" }
+}
+```
+
+```json Response 200
+{
+  "lines": [
+    {
+      "variantId": 31,
+      "productId": 12,
+      "sku": "LSS-TEE-BLK-M",
+      "name": "Littlebox Strapi Suite T-Shirt",
+      "option": "Black / M",
+      "imageUrl": "/uploads/t_shirt_black_9f1c2a.jpg",
+      "unitPrice": 2500,
+      "unitDiscount": 0,
+      "quantity": 2,
+      "total": 5000,
+      "tax": 23,
+      "isGift": false,
+      "promotionIds": [5]
+    }
+  ],
+  "promotions": [
+    { "promotionId": 5, "name": "Welcome offer", "code": "WELCOME10", "amount": 500, "classes": ["ORDER_DISCOUNT"] }
+  ],
+  "codes": [{ "code": "WELCOME10", "status": "APPLIED", "message": "Code applied." }],
+  "giftOptions": [],
+  "unavailableGifts": [],
+  "totals": {
+    "itemsOriginal": 5000,
+    "productDiscount": 0,
+    "subtotal": 5000,
+    "orderDiscount": 500,
+    "shippingOriginal": 490,
+    "shippingDiscount": 0,
+    "shippingTotal": 490,
+    "total": 4990,
+    "totalDiscount": 500
+  },
+  "taxes": [{ "rate": 23, "base": 4057, "vat": 933, "gross": 4990 }],
+  "currency": "EUR",
+  "shippingOptions": [
+    { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null },
+    { "providerId": "dpd-portugal", "serviceId": "PICKUP", "name": "DPD Pickup", "price": 390, "estimatedDays": 2, "requiresPickupPoint": true }
+  ],
+  "selectedShipping": { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null }
+}
+```
+
+How to read the quote:
+
+| Field | Meaning |
+|---|---|
+| `lines[].unitDiscount` | Product discount per unit. `total` is `(unitPrice - unitDiscount) × quantity`. |
+| `lines[].isGift` | A gift added by a promotion. Show it without quantity or remove controls. |
+| `promotions` | Every promotion that applies, with its public name in the quote's locale, its code (`null` for an automatic promotion) and the amount it saves. |
+| `codes` | One entry per code you sent, with a public status and a message in English or Portuguese. Translate the status yourself if you need other languages. |
+| `totals.subtotal` | `itemsOriginal - productDiscount`. |
+| `totals.shippingOriginal`, `shippingTotal` | `null` until a shipping method is selected. |
+| `totals.total` | What the customer pays, before store credit. Send this value as `expectedTotal` when you place the order. |
+| `shippingOptions` | `null` without a `destination`. `[]` when the store does not ship there. Otherwise the options sorted by price. |
+| `selectedShipping` | The chosen option, priced for this cart, or `null`. |
+
+Errors: `400` with a field code (`required`, `invalid`, `too_many`, `too_long`, `invalid_country`, `invalid_email`, `invalid_locale`); `400 VARIANT_UNAVAILABLE` on `lines.<i>.variantId` (unknown or inactive variant); `400 INSUFFICIENT_STOCK` on `lines.<i>.quantity`; `400 SHIPPING_UNAVAILABLE` on `shipping` (the method does not serve the destination or cannot take the cart); `401 SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`; `429 RATE_LIMITED`.
+
+<Note>
+  Strapi saves the cart **before** it prices it. When a quote fails with `VARIANT_UNAVAILABLE` or
+  `INSUFFICIENT_STOCK`, the cart is already stored. Read it back with `GET /cart`, point the customer at the line in
+  `errors[].path`, and let them lower the quantity or remove the line.
+</Note>
+
+## Cart Server Actions
+
+```ts src/lib/store/cart.ts
+import type { StoredCart } from "./types";
+
+/** The full body of POST /cart/quote and POST /discounts/apply. */
+export function cartBody(cart: StoredCart, locale: string) {
+  return {
+    lines: cart.lines,
+    locale,
+    email: cart.email,
+    promotionCodes: cart.promotionCodes,
+    giftChoices: cart.giftChoices,
+    destination: cart.destination,
+    shippingMethod: cart.shippingMethod,
+  };
+}
+```
+
+```ts src/app/(store)/cart/actions.ts
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
+import { storeFetch } from "@/lib/store/client";
+import { withSession } from "@/lib/store/session";
+import { cartBody } from "@/lib/store/cart";
+import { toActionError, type ActionResult } from "@/lib/store/result";
+import type { GiftChoice, Quote, StoredCart } from "@/lib/store/types";
+
+async function updateCart(change: (cart: StoredCart) => StoredCart): Promise<ActionResult<Quote>> {
+  const locale = await getLocale();
+  try {
+    const quote = await withSession("checkout", async (auth) => {
+      const cart = await storeFetch<StoredCart>("/cart", { auth });
+      return storeFetch<Quote>("/cart/quote", { method: "POST", auth, body: cartBody(change(cart), locale) });
+    });
+    revalidatePath("/cart");
+    return { ok: true, data: quote };
+  } catch (error) {
+    revalidatePath("/cart");
+    return toActionError(error);
+  }
+}
+
+export async function addToCart(variantId: number, quantity = 1) {
+  return updateCart((cart) => {
+    const line = cart.lines.find((l) => l.variantId === variantId);
+    const lines = line
+      ? cart.lines.map((l) => (l.variantId === variantId ? { ...l, quantity: Math.min(l.quantity + quantity, 1000) } : l))
+      : [...cart.lines, { variantId, quantity }];
+    return { ...cart, lines };
+  });
+}
+
+export async function setQuantity(variantId: number, quantity: number) {
+  return updateCart((cart) => ({
+    ...cart,
+    lines:
+      quantity <= 0
+        ? cart.lines.filter((l) => l.variantId !== variantId)
+        : cart.lines.map((l) => (l.variantId === variantId ? { ...l, quantity } : l)),
+  }));
+}
+
+export async function removeCode(code: string) {
+  return updateCart((cart) => ({ ...cart, promotionCodes: cart.promotionCodes.filter((c) => c !== code) }));
+}
+
+export async function setDestination(country: string, postalCode?: string) {
+  // A new destination can change the options: clear the method and ask the customer again.
+  return updateCart((cart) => ({ ...cart, destination: { country, postalCode }, shippingMethod: null }));
+}
+
+export async function chooseShipping(providerId: string, serviceId: string) {
+  return updateCart((cart) => ({ ...cart, shippingMethod: { providerId, serviceId } }));
+}
+
+export async function chooseGift(promotionId: number, choice: GiftChoice) {
+  return updateCart((cart) => ({ ...cart, giftChoices: { ...cart.giftChoices, [promotionId]: choice } }));
+}
+
+export async function setCartEmail(email: string) {
+  return updateCart((cart) => ({ ...cart, email }));
+}
+```
+
+```tsx src/app/(store)/shop/products/[slug]/add-to-cart.tsx
+"use client";
+
+import { useTransition, useState } from "react";
+import { useRouter } from "next/navigation";
+import { addToCart } from "@/app/(store)/cart/actions";
+
+export default function AddToCart({ variantId, disabled }: { variantId: number; disabled: boolean }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        disabled={disabled || pending}
+        onClick={() =>
+          startTransition(async () => {
+            const result = await addToCart(variantId);
+            if (result.ok) return setMessage("Added to your cart.");
+            if (result.code === "LOGIN_REQUIRED") return router.push("/account/login");
+            if (result.code === "INSUFFICIENT_STOCK") return setMessage("Not enough stock for this quantity.");
+            setMessage("Something went wrong. Please try again.");
+          })
+        }
+      >
+        Add to cart
+      </button>
+      {message && <p>{message}</p>}
+    </>
+  );
+}
+```
+
+The cart page reads the stored cart and prices it on every render. It never opens a session: a visitor without a cookie simply has an empty cart.
+
+```tsx src/app/(store)/cart/page.tsx
+import { getLocale } from "next-intl/server";
+import { storeFetch, StoreApiError } from "@/lib/store/client";
+import { readAuth } from "@/lib/store/session";
+import { cartBody } from "@/lib/store/cart";
+import { formatMoney } from "@/lib/store/money";
+import type { Quote, StoredCart } from "@/lib/store/types";
+
+export default async function CartPage() {
+  const auth = await readAuth();
+  if (!auth.checkout && !auth.customer) return <p>Your cart is empty.</p>;
+  const locale = await getLocale();
+  let quote: Quote;
+  try {
+    const cart = await storeFetch<StoredCart>("/cart", { auth });
+    quote = await storeFetch<Quote>("/cart/quote", { method: "POST", auth, body: cartBody(cart, locale) });
+  } catch (error) {
+    // A dead session renders as an empty cart; the next Server Action replaces the cookie.
+    if (error instanceof StoreApiError && error.status === 401) return <p>Your cart is empty.</p>;
+    throw error;
+  }
+  if (quote.lines.length === 0) return <p>Your cart is empty.</p>;
+  return (
+    <main>
+      {quote.lines.map((line) => (
+        <div key={`${line.variantId}-${line.isGift}`}>
+          {line.name} {line.option} × {line.quantity} · {formatMoney(line.total, locale)}
+          {line.isGift && " (gift)"}
+        </div>
+      ))}
+      {quote.promotions.map((p) => (
+        <div key={p.promotionId}>
+          {p.name} · −{formatMoney(p.amount, locale)}
+        </div>
+      ))}
+      <strong>Total {formatMoney(quote.totals.total, locale)}</strong>
+    </main>
+  );
+}
+```
+
+<Tip>
+  When a quote fails with a stock error, render the stored cart lines (from `GET /cart`) next to the messages from
+  `errors[].path` instead of throwing, so the customer can fix the cart.
+</Tip>
+
+# File: frontend/guides/ecommerce/shipping.mdx
+
+---
+title: "Shipping"
+description: "Quote shipping methods, pickup points and store pickup."
+---
+
+## Markets and Destinations
+
+The store sells only to its **markets** (Settings → General). A manual shipping method has weight brackets per market. A carrier such as CTT or DPD gets its price from the carrier API. Strapi offers a method only when the cart weight (each variant's weight times its quantity) fits its brackets for the destination.
+
+- Send a `destination` in the quote to get `shippingOptions`. Ask for the country first, and for the postal code too when you can: some markets depend on it.
+- A country outside the markets, or one no method serves, returns `shippingOptions: []`. That is not an error: tell the customer the store does not ship there.
+- With a `shippingMethod` set, a country outside the markets answers `400 invalid_country` on `shipping.country`, and a method that does not serve the destination answers `400 SHIPPING_UNAVAILABLE`.
+- `PT-ISL` (Portugal islands: Azores and Madeira, postal codes starting with `9`) is a market, never an address country. Keep `country: "PT"` in addresses and destinations, and always send `destination.postalCode` for Portugal so Strapi finds the right market and price.
+- A carrier that fails or times out simply leaves its options out of the list.
+
+<Note>
+  The API has no endpoint that lists the markets. Keep the list of countries your checkout offers in your frontend
+  configuration, in line with the markets set in the admin, and rely on `shippingOptions: []` for the rest.
+</Note>
+
+## Choose a Shipping Method
+
+1. Quote with `destination`.
+2. Show `shippingOptions` (name, price, `estimatedDays` when not `null`).
+3. Quote again with the chosen `{ providerId, serviceId }` as `shippingMethod`.
+4. Read `selectedShipping` and the new `totals`. Shipping promotions apply only now.
+
+Every listed price is the price the order is charged, because Strapi prices the options on this exact cart (gifts included).
+
+## Pickup Options
+
+Two kinds of options need a pickup point. Both carry `requiresPickupPoint: true`:
+
+- **Store pickup** (`providerId: "store-pickup"`, `serviceId: "STORE"`). The option itself carries `pickupPoints`: the store's shops for the customer's market (up to 100, no opening hours). Let the customer choose one.
+- **DPD Pickup** (`providerId: "dpd-portugal"`, `serviceId: "PICKUP"`). The option has no `pickupPoints`: search them with `GET /shipping/pickup-points`.
+
+The rule for your UI: if the option has `pickupPoints`, show that list. Otherwise, search the DPD points.
+
+## Search DPD Pickup Points
+
+`GET /shipping/pickup-points?postalCode=1000-001&country=PT`
+
+Session: any guest or login session (in guest only mode, a guest session). Rate limit: `cart.quote`.
+
+| Query | Description |
+|---|---|
+| `postalCode` | Required. `NNNN-NNN` or `NNNNNNN`. |
+| `country` | Optional, must be `PT`. |
+
+```json Response 200
+{
+  "points": [
+    {
+      "id": "PT12345",
+      "name": "Corner Shop",
+      "address": "Rua Augusta 1",
+      "address2": null,
+      "postalCode": "1100-048",
+      "city": "Lisboa",
+      "country": "PT",
+      "openingHours": [
+        { "day": 1, "from": "09:00", "to": "13:00" },
+        { "day": 1, "from": "14:00", "to": "19:00" }
+      ]
+    }
+  ]
+}
+```
+
+`day` runs from 1 to 7 (DPD's day number) and a day can have several intervals. No point near the code returns `points: []`. Strapi caches answers in memory per postal code for 10 minutes.
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `INVALID_POSTAL_CODE` | `postalCode` is missing or has the wrong format. |
+| 400 | `PICKUP_NOT_AVAILABLE` | DPD Pickup is off, the country is not `PT`, or the postal code's market has no Pickup rates. |
+| 502 | `PICKUP_SEARCH_FAILED` | DPD failed or did not answer in time. Retry. |
+
+## Pickup at Checkout
+
+With a pickup method, `POST /orders` needs `pickupPointId`:
+
+- **DPD Pickup**: the `id` of a point from the search. Strapi confirms it by searching again with `pickupPostalCode` (the postal code the customer searched with) or, when absent, the shipping address postal code. Send `pickupPostalCode` whenever the customer searched with a code other than their own.
+- **Store pickup**: the `id` of one of the option's `pickupPoints`. `pickupPostalCode` is ignored.
+
+The order then ships to the point, with the customer's name and phone from `shippingAddress`. The shipping price is the price of the point's market, so **quote with the point's postal code as `destination`** before you place the order, or the totals may not match.
+
+| Status | Code | Path | When |
+|---|---|---|---|
+| 400 | `PICKUP_POINT_REQUIRED` | `pickupPointId` | A pickup method without `pickupPointId`. |
+| 400 | `PICKUP_POINT_INVALID` | `pickupPointId` | The search by that postal code does not return the id. |
+| 400 | `INVALID_POSTAL_CODE` | `pickupPostalCode` or `shippingAddress.postalCode` | The searched code is not a Portuguese postal code. |
+| 400 | `PICKUP_NOT_AVAILABLE` | `shipping` | Pickup is not available for that postal code. |
+| 502 | `PICKUP_SEARCH_FAILED` | | DPD failed. Retry. Strapi never accepts an unconfirmed point. |
+
+# File: frontend/guides/ecommerce/promotions.mdx
+
+---
+title: "Promotions and discount codes"
+description: "Apply discount codes, gifts and store credit, and verify the checkout email."
+---
+
+Automatic promotions apply by themselves on every quote. Discount codes need the customer to type them.
+
+## Apply a Code
+
+`POST /discounts/apply`
+
+Session: checkout. Rate limit: `discount.apply`. The body is the [full cart](/frontend/guides/ecommerce/cart#quote-the-cart) plus `code` (required, up to 40 characters). Strapi prices the cart with the code added, and saves the cart with the code only when its status is `APPLIED` or `AWAITING_SHIPPING`.
+
+```json Request
+{
+  "code": "welcome10",
+  "lines": [{ "variantId": 31, "quantity": 2 }],
+  "locale": "en",
+  "email": null,
+  "promotionCodes": [],
+  "giftChoices": {},
+  "destination": { "country": "PT", "postalCode": "1000-001" },
+  "shippingMethod": null
+}
+```
+
+```json Response 200
+{
+  "code": "WELCOME10",
+  "status": "APPLIED",
+  "message": "Code applied.",
+  "applied": true,
+  "quote": { "lines": [], "totals": {}, "codes": [] }
+}
+```
+
+`quote` is a full [quote](/frontend/guides/ecommerce/cart#quote-the-cart) (shortened above). With an empty cart, every code answers `CONDITIONS_NOT_MET`, so the answer never reveals whether a code exists. To remove a code, send the cart without it to `POST /cart/quote`. A cart holds up to 5 codes (`400 too_many` on `promotionCodes`).
+
+```ts src/app/(store)/cart/actions.ts (continued)
+export async function applyCode(code: string) {
+  const locale = await getLocale();
+  try {
+    const result = await withSession("checkout", async (auth) => {
+      const cart = await storeFetch<StoredCart>("/cart", { auth });
+      return storeFetch<{ code: string; status: string; message: string; applied: boolean; quote: Quote }>(
+        "/discounts/apply",
+        { method: "POST", auth, body: { ...cartBody(cart, locale), code } },
+      );
+    });
+    revalidatePath("/cart");
+    return { ok: true as const, data: result };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+```
+
+## Code Statuses
+
+The same public statuses appear in `discounts/apply`, in `quote.codes[].status` and in the `detail` of a `PROMOTION_CODE_INVALID` error.
+
+| Status | Meaning | What to show |
+|---|---|---|
+| `APPLIED` | The code gives a discount. | Success. |
+| `NOT_FOUND` | Unknown, inactive or not started yet. | "This code does not exist." |
+| `NOT_ELIGIBLE` | Not for this customer (restricted to other emails, or this email already used it up). | "This code is not available for this order." |
+| `EMAIL_NOT_VERIFIED` | The promotion depends on the email (a list of emails or a per customer limit). | Ask for the email and run the [checkout email verification](#checkout-email-verification). |
+| `EXPIRED` | The promotion ended. | "This code has expired." |
+| `USAGE_LIMIT_REACHED` | The code has no uses left. | "This code has reached its usage limit." |
+| `CONDITIONS_NOT_MET` | The cart does not meet the conditions yet (for example a minimum amount). | Keep the code, show the message. |
+| `CONFLICT` | It cannot combine with the promotions already applied. Strapi kept the best combination. | Show the message. |
+| `NO_BENEFIT` | It gives nothing on this cart. | Show the message. |
+| `AWAITING_SHIPPING` | A shipping promotion and no delivery method yet. The code stays in the cart. | "Choose a delivery method." It applies once you quote with a method. |
+| `GIFT_UNAVAILABLE` | Its gift is out of stock. Other benefits of the promotion still apply. | "The gift of this code is out of stock." |
+
+## Checkout Email Verification
+
+Some codes need proof that the guest owns the email: Strapi never evaluates a per customer limit or an email list without it, so the API never tells whether an email already bought. The same proof lets a guest place an order with the email of a registered account. A logged in customer never needs it: the account email is already verified.
+
+<Steps>
+  <Step title="Send the code">
+    `POST /checkout/email-verification` with `{ "email": "jane@example.com", "locale": "en" }`. Strapi emails a
+    6 digit code valid for 10 minutes and answers `202 { "expiresAt": "2026-11-27T10:10:00.000Z" }`.
+  </Step>
+  <Step title="Confirm the code">
+    `POST /checkout/email-verification/confirm` with `{ "email": "jane@example.com", "code": "042317" }`. Strapi
+    answers `200 { "verified": true }` and marks the email verified on this guest session.
+  </Step>
+  <Step title="Quote again with the email">
+    Send the cart with `email: "jane@example.com"`. The code status now reflects the real eligibility. Use the same
+    email in `customer.email` when you place the order.
+  </Step>
+</Steps>
+
+Session: guest only. With a login session both routes answer `409 ACTION_NOT_AVAILABLE`. Rate limits: `email.send` and `email.confirm`.
+
+| Status | Code | When |
+|---|---|---|
+| 202 | | Code sent. A new code for the same email keeps the attempts already used. |
+| 400 | `invalid_email` | Bad email. |
+| 400 | `VERIFICATION_CODE_INVALID` | Wrong or expired code, or another email than the one the code was sent to. |
+| 403 | `CUSTOMER_BLOCKED` | The email belongs to a blocked customer. |
+| 409 | `VERIFICATION_CONFLICT` | Parallel attempts. Retry. |
+| 409 | `ACTION_NOT_AVAILABLE` | Called with a login session. |
+| 429 | `VERIFICATION_LOCKED` | 5 wrong codes. `Retry-After` runs until the code expires. Every request on this session waits until then. |
+| 502 | `EMAIL_SEND_FAILED` | The email provider failed. Retry later. |
+| 503 | `EMAIL_NOT_CONFIGURED` | Email sending is not set up on the store. |
+
+## Gifts (Buy X Get Y)
+
+A "buy X, get a gift" promotion adds its gift **by itself**. Never put the gift in the cart yourself: a gift variant sent as a cart line is an ordinary purchase, charged in full.
+
+- **Gift lines.** When the promotion applies, `quote.lines` has a line with `isGift: true`, already discounted (`total: 0` for a free gift) and with the promotion in `promotionIds`. It follows the cart: buy fewer and it goes away at the next quote.
+- **`giftOptions`.** One entry per applied promotion with a gift. `quantity` is the units per gift and `repetitions` is how many gifts the cart earns (buy 4 with "buy 2, get 1" gives 2). `selected` lists the variant of each gift, first to last. `available` tells whether the variant has stock for a gift (the cart's own units of that variant are already taken out).
+- **Choosing.** By default each gift is the first variant with stock. To choose, send `giftChoices` in the next quote (Strapi stores it in the cart), in `discounts/apply` and in the order: `{ "9": 42 }` uses that variant for every gift of promotion 9, `{ "9": [41, 42] }` chooses gift by gift (1 to 20 ids). A missing position, a variant the promotion does not offer, or one without stock falls back to the default, so `selected` always shows what the customer gets. Show a choice only when `variants` has more than one entry, and disable the variants with `available: false`.
+- **Out of stock.** When the cart meets the promotion but no gift variant has stock, there is no gift line and no `giftOptions` entry. The promotion shows in `unavailableGifts: [{ promotionId, name, code }]` so you can say "the gift is out of stock". Other benefits of that promotion still apply.
+
+```json giftOptions entry
+{
+  "promotionId": 9,
+  "benefitIndex": 0,
+  "quantity": 1,
+  "repetitions": 2,
+  "selected": [41, 42],
+  "selectedVariantId": 41,
+  "variants": [
+    { "variantId": 41, "sku": "LSS-MUG-WHT", "name": "Littlebox Strapi Suite Mug", "option": "White", "imageUrl": "/uploads/mug_white.jpg", "available": true },
+    { "variantId": 42, "sku": "LSS-MUG-BLK", "name": "Littlebox Strapi Suite Mug", "option": "Black", "imageUrl": "/uploads/mug_black.jpg", "available": true }
+  ]
+}
+```
+
+## Store Credit
+
+A store credit is a 12 character code bound to an email. The customer can use it at checkout without verifying the email: the code itself is the secret.
+
+`POST /store-credit/check`
+
+Session: checkout. Rate limit: `storeCredit.check`.
+
+```json Request
+{ "code": "AB12CD34EF56", "email": "jane@example.com" }
+```
+
+```json Response 200
+{ "balance": 1500, "expiresAt": "2027-06-30T23:59:59.000Z" }
+```
+
+For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED` or `STORE_CREDIT_EMPTY`; `400 invalid_email` on `email`.
+
+To use it, send `storeCreditCode` with the order. Strapi pays `min(balance, total)` from the credit. The order answer's `due` tells what is left to pay. When `due` is `0`, there is nothing to pay on Stripe.
+
+# File: frontend/guides/ecommerce/checkout.mdx
+
+---
+title: "Checkout and orders"
+description: "Create orders with addresses, shipping and idempotency keys."
+---
+
+## The Checkout Flow
+
+<Steps>
+  <Step title="Cart">
+    The customer builds the cart. Each change goes through `POST /cart/quote`.
+  </Step>
+  <Step title="Contact and address">
+    Collect the name, email, phone and shipping address. Quote with the address as `destination`.
+  </Step>
+  <Step title="Shipping">
+    Show `shippingOptions`, quote with the chosen method, and collect a pickup point when the option needs one (quote
+    again with the point's postal code as `destination`).
+  </Step>
+  <Step title="Codes, gifts and store credit">
+    Apply codes, run the email verification when a code asks for it, let the customer pick gifts, check a store
+    credit.
+  </Step>
+  <Step title="Review">
+    Show the final quote. Keep its `totals.total` as `expectedTotal`, and create a fresh idempotency key for this
+    attempt.
+  </Step>
+  <Step title="Place the order">
+    `POST /orders`. On `409 TOTAL_CHANGED`, quote again and show the new total before you try again.
+  </Step>
+  <Step title="Pay">
+    `POST /orders/:publicId/payment` and redirect the browser to the Stripe URL, unless `due` is `0`.
+  </Step>
+  <Step title="Confirm">
+    Stripe sends the customer back to your success page. Read `GET /orders/:publicId/status` there.
+  </Step>
+</Steps>
+
+## Create an Order
+
+`POST /orders`
+
+Session: checkout. Header: `Idempotency-Key` (required). Rate limit: `order.create`.
+
+| Field | Type | Description |
+|---|---|---|
+| `customer` | object, required | `{ firstName, lastName, email, phone? }`. For a logged in customer, Strapi always uses the account email. The name and phone go on the order only and never change the account. |
+| `shippingAddress` | object, required | An [address](#addresses). |
+| `billingAddress` | object or null | An address. `null` or absent means the shipping address. |
+| `lines` | array, required | 1 to 100 lines of `{ variantId, quantity }`. |
+| `shippingMethod` | object, required | `{ providerId, serviceId }`. |
+| `expectedTotal` | integer, required | The `totals.total` the customer saw, in cents. |
+| `locale` | string | A Strapi locale. The order emails use it. |
+| `promotionCodes` | string[] | Up to 5 codes. |
+| `giftChoices` | object | Same format as in the cart. |
+| `storeCreditCode` | string | Up to 64 characters. |
+| `notes` | string | Up to 1000 characters. |
+| `pickupPointId` | string | Up to 64 characters. Required with a pickup method. |
+| `pickupPostalCode` | string | Up to 20 characters. DPD Pickup only. |
+
+### Addresses
+
+| Field | Required | Notes |
+|---|---|---|
+| `firstName`, `lastName` | yes | |
+| `line1` | yes | |
+| `line2` | no | |
+| `postalCode` | yes | Up to 20 characters. |
+| `city` | yes | |
+| `country` | yes | ISO code, 2 upper case letters, in the store's markets (`invalid_country` otherwise). `PT` for the islands too. |
+| `company`, `nif`, `phone` | no | `nif` is the tax number printed on the invoice. |
+
+Text fields are up to 255 characters.
+
+```json Request
+{
+  "customer": { "firstName": "Jane", "lastName": "Doe", "email": "jane@example.com", "phone": "+351912345678" },
+  "shippingAddress": {
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "line1": "Rua Augusta 100",
+    "postalCode": "1100-053",
+    "city": "Lisboa",
+    "country": "PT"
+  },
+  "billingAddress": null,
+  "locale": "en",
+  "lines": [{ "variantId": 31, "quantity": 2 }],
+  "shippingMethod": { "providerId": "manual", "serviceId": "3" },
+  "promotionCodes": ["WELCOME10"],
+  "giftChoices": {},
+  "expectedTotal": 4990,
+  "notes": "Please ring twice."
+}
+```
+
+```json Response 201
+{
+  "publicId": "3f6c1d2e-8b7a-4c1f-9e2d-5a4b3c2d1e0f",
+  "reference": "#1042",
+  "total": 4990,
+  "due": 4990,
+  "paymentStatus": "PENDING"
+}
+```
+
+`publicId` is the order's public id (a UUID). Use it in every later call and URL. `reference` is the number the customer sees. After a new order, Strapi empties the cart (the email, destination and locale stay).
+
+### Idempotency Keys
+
+An idempotency key is a unique string you attach to a request so that sending it twice does the work only once. Create one key per checkout attempt (a UUID from `crypto.randomUUID()` fits the format) and reuse it when you retry the **same** attempt after a timeout or a `5xx`:
+
+- The same key on the same session returns the same order (`201` again, no second charge, no second stock or promotion use).
+- The same key from another session creates that session's own order.
+- A retry after the guest session expired gets `401 SESSION_INVALID`. The order still exists.
+- Create a new key whenever the customer changes something in the checkout.
+
+### Order Errors
+
+Strapi checks everything before it writes anything. A refused order uses no stock, no promotion and no store credit.
+
+| Status | Code | When and what to do |
+|---|---|---|
+| 400 | `invalid_idempotency_key` | Missing or malformed `Idempotency-Key`. |
+| 400 | `required`, `invalid`, `too_long`, `invalid_email`, `invalid_country`, `invalid_locale` | A field problem. `errors[].path` names the field (for example `shippingAddress.city`). |
+| 400 | `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK` | A line is gone or out of stock (`lines.<i>.variantId` or `lines.<i>.quantity`, or `lines` for a gift). Send the customer back to the cart. |
+| 400 | `SHIPPING_UNAVAILABLE` | The method no longer serves the cart or destination. Quote again. |
+| 400 | `PROMOTION_CODE_INVALID` | An entered code cannot be used. `errors[i]` is `{ path: "promotionCodes.<i>", detail: <status> }`. Remove it or verify the email. |
+| 400 | `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY` | On `storeCreditCode`. |
+| 400 | `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE` | See [Pickup at checkout](/frontend/guides/ecommerce/shipping#pickup-at-checkout). |
+| 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID` | See [Customer accounts modes](/frontend/guides/ecommerce/overview#customer-accounts-modes). |
+| 403 | `CUSTOMER_BLOCKED` | The customer is blocked. |
+| 409 | `TOTAL_CHANGED` | The total changed (price, stock, promotion). `errors[0].detail` holds the new total in cents. Quote again and show it. |
+| 409 | `PROMOTION_UNAVAILABLE` | An entered code reached its usage limit meanwhile (`promotionCodes.<i>`), or an automatic promotion became unavailable (`promotions`). Quote again. |
+| 409 | `EMAIL_VERIFICATION_REQUIRED` | A guest used the email of a registered account without verifying it. Run the [checkout email verification](/frontend/guides/ecommerce/promotions#checkout-email-verification) or ask the customer to log in. |
+| 409 | `STORE_CREDIT_INSUFFICIENT`, `STORE_CREDIT_CONFLICT` | The credit changed meanwhile. Check it again. |
+| 409 | `IDEMPOTENCY_KEY_CONFLICT` | A concurrent request with the same key. Retry with the same key. |
+| 429 | `RATE_LIMITED` | Wait `Retry-After` seconds. |
+| 502 | carrier codes | A carrier failed while pricing. Retry. |
+
+## Place the Order and Pay
+
+```ts src/app/(store)/checkout/actions.ts
+"use server";
+
+import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { storeFetch, StoreApiError } from "@/lib/store/client";
+import { withSession } from "@/lib/store/session";
+import { toActionError, type ActionResult } from "@/lib/store/result";
+import type { StoredCart } from "@/lib/store/types";
+
+type Address = {
+  firstName: string;
+  lastName: string;
+  company?: string;
+  nif?: string;
+  line1: string;
+  line2?: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  phone?: string;
+};
+
+export type PlaceOrderInput = {
+  idempotencyKey: string;
+  expectedTotal: number;
+  customer: { firstName: string; lastName: string; email: string; phone?: string };
+  shippingAddress: Address;
+  billingAddress?: Address | null;
+  storeCreditCode?: string;
+  notes?: string;
+  pickupPointId?: string;
+  pickupPostalCode?: string;
+};
+
+type PlacedOrder = { publicId: string; reference: string; total: number; due: number; paymentStatus: string };
+type PaymentLink = { url: string; expiresAt: string; amount: number; reused: boolean };
+
+export async function placeOrder(input: PlaceOrderInput): Promise<ActionResult<{ publicId: string }>> {
+  const locale = await getLocale();
+  let target: string;
+  try {
+    target = await withSession(
+      "checkout",
+      async (auth) => {
+        const cart = await storeFetch<StoredCart>("/cart", { auth });
+        const order = await storeFetch<PlacedOrder>("/orders", {
+          method: "POST",
+          auth,
+          idempotencyKey: input.idempotencyKey,
+          body: {
+            customer: input.customer,
+            shippingAddress: input.shippingAddress,
+            billingAddress: input.billingAddress ?? null,
+            locale,
+            lines: cart.lines,
+            shippingMethod: cart.shippingMethod,
+            promotionCodes: cart.promotionCodes,
+            giftChoices: cart.giftChoices,
+            expectedTotal: input.expectedTotal,
+            storeCreditCode: input.storeCreditCode,
+            notes: input.notes,
+            pickupPointId: input.pickupPointId,
+            pickupPostalCode: input.pickupPostalCode,
+          },
+        });
+        const success = `/checkout/success?order=${order.publicId}`;
+        if (order.due <= 0) return success;
+        try {
+          const link = await storeFetch<PaymentLink>(`/orders/${order.publicId}/payment`, { method: "POST", auth });
+          return link.url;
+        } catch (error) {
+          // The order exists: send the customer to a page that can retry the payment.
+          if (error instanceof StoreApiError && error.code === "NOTHING_DUE") return success;
+          return `/checkout/cancel?order=${order.publicId}`;
+        }
+      },
+      { retry: false },
+    );
+  } catch (error) {
+    return toActionError(error);
+  }
+  // redirect() throws on purpose: call it outside try/catch.
+  redirect(target);
+}
+
+export async function payOrder(publicId: string): Promise<ActionResult> {
+  let url: string;
+  try {
+    url = await withSession(
+      "checkout",
+      async (auth) => (await storeFetch<PaymentLink>(`/orders/${publicId}/payment`, { method: "POST", auth })).url,
+      { retry: false },
+    );
+  } catch (error) {
+    return toActionError(error);
+  }
+  redirect(url);
+}
+```
+
+Render the review step on the server and put a new key in the form each time it renders:
+
+```tsx
+<input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
+<input type="hidden" name="expectedTotal" value={quote.totals.total} />
+```
+
+<Warning>
+  Never compute `expectedTotal` in the browser and never trust it from a form without a fresh quote behind it. It
+  exists so the customer pays exactly the total they saw: Strapi refuses the order with `409 TOTAL_CHANGED` when its
+  own total differs.
+</Warning>
+
+# File: frontend/guides/ecommerce/payments.mdx
+
+---
+title: "Payments"
+description: "Take Stripe payments and show the order status."
+---
+
+## Stripe Payment Link
+
+`POST /orders/:publicId/payment`
+
+Session: the guest session that placed the order, or the login session of the order's customer (any mode). Rate limit: `order.read`.
+
+```json Response 200
+{
+  "url": "https://checkout.stripe.com/c/pay/cs_test_YOUR_SESSION",
+  "expiresAt": "2026-11-28T09:55:00.000Z",
+  "amount": 4990,
+  "reused": false
+}
+```
+
+- The amount always comes from the order: what is due right now.
+- Strapi keeps one live link per order. Asking again returns the same link (`reused: true`) while it has more than an hour left.
+- A link lives just under 24 hours.
+- Stripe Checkout shows the payment methods enabled in the store's Stripe account (cards, Multibanco and others).
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `invalid` | `publicId` is not a UUID. |
+| 404 | `ORDER_NOT_FOUND` | Unknown order, or an order of another session or customer. They are never told apart. |
+| 409 | `NOTHING_DUE` | The order is fully paid. |
+| 409 | `PAYMENT_PENDING` | A payment awaits confirmation (for example Multibanco). No new link meanwhile. |
+| 409 | `ACTION_NOT_AVAILABLE` | The order is not open (cancelled or archived). |
+| 502 | `STRIPE_UNREACHABLE`, `STRIPE_REQUEST_FAILED` | Stripe failed. Retry later. |
+| 503 | `STRIPE_NOT_CONFIGURED`, `STOREFRONT_URL_MISSING` | The store is not set up for payments. |
+
+## Return URLs
+
+After the payment, Stripe sends the browser to `{storefrontUrl}{successPath}?order={publicId}`. When the customer gives up, it sends them to `{storefrontUrl}{cancelPath}?order={publicId}`. The store owner sets both paths in the Stripe settings of the module. The defaults are `/checkout/success` and `/checkout/cancel`, which match the structure above.
+
+## The Webhook
+
+Strapi handles the Stripe webhook by itself at `POST /api/littlebox-strapi-suite/ecommerce/stripe/webhook`. Stripe signs each call with the `Stripe-Signature` header. Your frontend has nothing to do for it, except that **Strapi must be reachable from Stripe** at that URL. The store owner subscribes these events in the Stripe dashboard: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `refund.updated` and `refund.failed`.
+
+## Order Status
+
+`GET /orders/:publicId/status`
+
+Session: same as the payment link. Rate limit: `order.read`.
+
+```json Response 200
+{
+  "publicId": "3f6c1d2e-8b7a-4c1f-9e2d-5a4b3c2d1e0f",
+  "reference": "#1042",
+  "createdAt": "2026-11-27T10:02:11.000Z",
+  "locale": "en",
+  "orderStatus": "OPEN",
+  "paymentStatus": "PAID",
+  "paymentResult": "PAID",
+  "currency": "EUR",
+  "totals": {
+    "itemsOriginal": 5000,
+    "productDiscount": 0,
+    "subtotal": 5000,
+    "orderDiscount": 500,
+    "shippingTotal": 490,
+    "total": 4990,
+    "paid": 4990,
+    "due": 0
+  },
+  "lines": [
+    { "name": "Littlebox Strapi Suite T-Shirt", "option": "Black / M", "sku": "LSS-TEE-BLK-M", "quantity": 2, "unitPrice": 2500, "unitDiscount": 0, "total": 5000, "isGift": false }
+  ],
+  "promotions": [{ "name": "Welcome offer", "amount": 500 }],
+  "shipping": { "name": "Standard delivery" }
+}
+```
+
+`paymentResult` is the field to show on the confirmation page:
+
+| `paymentResult` | Meaning |
+|---|---|
+| `PAID` | Nothing is due. |
+| `PROCESSING` | Stripe accepted a payment that confirms later (for example Multibanco). |
+| `UNPAID` | Something is still due. Right after Stripe's redirect, the webhook may not have arrived yet. |
+| `CANCELLED` | The order was cancelled. |
+
+`orderStatus` is `OPEN`, `ARCHIVED` or `CANCELLED`. `paymentStatus` is `PENDING`, `PARTIALLY_PAID`, `PAID`, `PARTIALLY_REFUNDED`, `REFUNDED` or `REFUND_DUE`. The answer never carries addresses, emails or internal ids.
+
+<Warning>
+  Reaching the success page does not prove the payment. Always read the status. If it still says `UNPAID`, show
+  "We are confirming your payment" and refresh the page every few seconds for a short while.
+</Warning>
+
+```tsx src/app/(store)/checkout/success/page.tsx
+import { getLocale } from "next-intl/server";
+import { storeFetch, StoreApiError } from "@/lib/store/client";
+import { readAuth } from "@/lib/store/session";
+import { formatMoney } from "@/lib/store/money";
+import type { OrderStatus } from "@/lib/store/types";
+import AutoRefresh from "./auto-refresh";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function SuccessPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
+  const { order } = await searchParams;
+  if (!order || !UUID.test(order)) return <p>Order not found.</p>;
+  const locale = await getLocale();
+  let status: OrderStatus;
+  try {
+    status = await storeFetch<OrderStatus>(`/orders/${order}/status`, { auth: await readAuth() });
+  } catch (error) {
+    if (error instanceof StoreApiError && (error.status === 404 || error.status === 401)) {
+      return <p>We could not find this order in your session. Check your confirmation email.</p>;
+    }
+    throw error;
+  }
+  return (
+    <main>
+      <h1>Order {status.reference}</h1>
+      {status.paymentResult === "PAID" && <p>Thank you! Your payment is confirmed.</p>}
+      {status.paymentResult === "PROCESSING" && <p>Your payment is being processed. We will email you.</p>}
+      {status.paymentResult === "UNPAID" && (
+        <>
+          <p>We are confirming your payment…</p>
+          <AutoRefresh seconds={3} times={10} />
+        </>
+      )}
+      {status.paymentResult === "CANCELLED" && <p>This order was cancelled.</p>}
+      <p>Total {formatMoney(status.totals.total, locale)}</p>
+    </main>
+  );
+}
+```
+
+```tsx src/app/(store)/checkout/success/auto-refresh.tsx
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+
+export default function AutoRefresh({ seconds, times }: { seconds: number; times: number }) {
+  const router = useRouter();
+  const count = useRef(0);
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (++count.current > times) return clearInterval(id);
+      router.refresh();
+    }, seconds * 1000);
+    return () => clearInterval(id);
+  }, [router, seconds, times]);
+  return null;
+}
+```
+
+The cancel page reads the same status and offers a "Try again" button bound to the `payOrder` action, which returns the live link again.
+
+## Manual Payments
+
+The storefront API only creates Stripe links. There is no manual payment method to choose at checkout. The store owner records other payments (bank transfer, MB WAY, cash) in the admin, or sends the customer payment instructions by email from the order. Your pages only need to read `paymentResult`, `totals.paid` and `totals.due` from the order status.
+
+## Order Access
+
+- A guest reads only the orders placed with its own checkout session. Keep the guest cookie until the customer reaches the confirmation page.
+- A logged in customer reads all their orders, including guest orders placed with the same email before they registered.
+- Order emails contain no "view your order" link to the storefront. Guests follow their order by email.
+
+# File: frontend/guides/ecommerce/accounts.mdx
+
+---
+title: "Customer accounts"
+description: "Register, sign in and run the customer area."
+---
+
+Every account route answers `403 ACCOUNTS_DISABLED` in guest only mode. None of them reveals whether an email is registered, verified or blocked, with a single exception: `EMAIL_IN_USE` on an authenticated email change.
+
+## Account Routes at a Glance
+
+| Method | Path | Session | Answer | Rate limit |
+|---|---|---|---|---|
+| POST | `/account/register` | guest | `202 { status: "VERIFICATION_SENT" }` | `account.register` |
+| POST | `/account/verify-email` | guest | `200 { token, expiresAt, customer }` | `account.token` |
+| POST | `/account/verify-email/resend` | none | `202 { status: "ACCEPTED" }` | `account.email` |
+| POST | `/account/login` | guest | `200 { token, expiresAt, customer }` | `account.login` |
+| POST | `/account/password/forgot` | none | `202 { status: "ACCEPTED" }` | `account.email` |
+| POST | `/account/password/reset` | guest | `204` | `account.token` |
+| POST | `/account/email/confirm` | guest or login | `204` | `account.token` |
+| POST | `/account/logout` | login | `204` | `account.private` |
+| GET | `/account/me` | login | profile | `account.private` |
+| PUT | `/account/me` | login | profile | `account.private` |
+| POST | `/account/password` | login | `200 { token, expiresAt }` | `account.password` |
+| POST | `/account/email` | login | `204` | `account.password` |
+| GET | `/account/orders` | login | `{ results, pagination }` | `account.private` |
+| GET | `/account/orders/:publicId` | login | order | `account.private` |
+| GET | `/account/sessions` | login | `{ sessions }` | `account.private` |
+| DELETE | `/account/sessions/:id` | login | `204` | `account.private` |
+| POST | `/account/sessions/revoke-others` | login | `204` | `account.private` |
+
+"guest" means the route needs `X-Checkout-Session` and answers `401 SESSION_INVALID` without it. "none" means no session header is needed. Private routes without a valid login session answer `401 LOGIN_REQUIRED`. Every body must be a JSON object; unknown fields are ignored.
+
+## Account Emails and Links
+
+Strapi sends the account emails right away with the store's email provider. The links point to **your storefront**, never to Strapi. They live in the templates (**Settings → Email templates**) and build on `{{store.url}}` (the storefront URL, without a trailing slash) plus `{{token}}` (already URL encoded):
+
+| Template | Default link | Token lifetime |
+|---|---|---|
+| Account verification | `{{store.url}}/account/verify-email?token={{token}}` | 24 hours |
+| Password reset | `{{store.url}}/account/reset-password?token={{token}}` | 1 hour |
+| Email change verification | `{{store.url}}/account/confirm-email?token={{token}}` | 24 hours |
+| Registration attempt | `{{store.url}}/account/reset-password` (no token) | |
+
+Each page reads `token` from the query string and posts it to the matching route. Tokens are single use. If you change your routes, ask the store owner to update the templates, in every language.
+
+<Tip>
+  Mail clients and security scanners often open links before the customer does. Do not consume the token while the
+  page renders. Render a button ("Confirm my email") or post from a client effect, so a plain page load never uses
+  the link.
+</Tip>
+
+## Account Server Actions
+
+```ts src/app/(store)/account/actions.ts
+"use server";
+
+import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { storeFetch } from "@/lib/store/client";
+import {
+  readAuth,
+  withSession,
+  saveCustomerToken,
+  dropCustomerToken,
+  dropCheckoutToken,
+} from "@/lib/store/session";
+import { toActionError, type ActionResult } from "@/lib/store/result";
+import type { AccountProfile } from "@/lib/store/types";
+
+type LoginResult = { token: string; expiresAt: string; customer: AccountProfile };
+
+async function startLogin(result: LoginResult) {
+  await saveCustomerToken(result.token, result.expiresAt);
+  // Strapi merged the guest cart into the account and retired the guest session.
+  await dropCheckoutToken();
+}
+
+export async function register(_: unknown, form: FormData): Promise<ActionResult> {
+  const locale = await getLocale();
+  try {
+    await withSession("guest", (auth) =>
+      storeFetch("/account/register", {
+        method: "POST",
+        auth,
+        body: {
+          email: form.get("email"),
+          password: form.get("password"),
+          firstName: form.get("firstName"),
+          lastName: form.get("lastName"),
+          phone: form.get("phone") || undefined,
+          locale,
+        },
+      }),
+    );
+  } catch (error) {
+    return toActionError(error);
+  }
+  redirect("/account/login?registered=1");
+}
+
+export async function login(_: unknown, form: FormData): Promise<ActionResult> {
+  try {
+    const result = await withSession("guest", (auth) =>
+      storeFetch<LoginResult>("/account/login", {
+        method: "POST",
+        auth,
+        body: { email: form.get("email"), password: form.get("password") },
+      }),
+    );
+    await startLogin(result);
+  } catch (error) {
+    return toActionError(error);
+  }
+  redirect("/account");
+}
+
+export async function verifyEmail(_: unknown, form: FormData): Promise<ActionResult> {
+  try {
+    const result = await withSession("guest", (auth) =>
+      storeFetch<LoginResult>("/account/verify-email", { method: "POST", auth, body: { token: form.get("token") } }),
+    );
+    await startLogin(result);
+  } catch (error) {
+    return toActionError(error);
+  }
+  redirect("/account");
+}
+
+export async function logout() {
+  const { customer } = await readAuth();
+  if (customer) {
+    try {
+      await storeFetch("/account/logout", { method: "POST", auth: { customer } });
+    } catch {
+      // Drop the cookie anyway.
+    }
+  }
+  await dropCustomerToken();
+  redirect("/");
+}
+
+export async function changePassword(_: unknown, form: FormData): Promise<ActionResult> {
+  try {
+    const { customer } = await readAuth();
+    const result = await storeFetch<{ token: string; expiresAt: string }>("/account/password", {
+      method: "POST",
+      auth: { customer },
+      body: { currentPassword: form.get("currentPassword"), newPassword: form.get("newPassword") },
+    });
+    // The old token no longer works: store the new one.
+    await saveCustomerToken(result.token, result.expiresAt);
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+```
+
+<Note>
+  `login` and `verifyEmail` send only the guest session on purpose. If an old customer cookie is still around and
+  Strapi answers `401 CUSTOMER_SESSION_INVALID`, `withSession` drops it and tries again.
+</Note>
+
+## Register
+
+`POST /account/register`
+
+```json Request
+{
+  "email": "jane@example.com",
+  "password": "correct horse battery",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "phone": "+351912345678",
+  "locale": "en"
+}
+```
+
+```json Response 202
+{ "status": "VERIFICATION_SENT" }
+```
+
+The answer is always `202` for valid input, whatever the state of the email, so it never reveals whether someone already has an account. Behind the scenes, a new email gets an account and a verification email. A guest customer (one who only bought before) becomes a registered account and keeps its past orders. An unverified account gets the new password and a new email. A verified account changes nothing and gets a "someone tried to register" notice. A blocked customer gets nothing. Always show "Check your inbox to confirm your email".
+
+Password rules: 10 to 128 characters (counted after Unicode NFC normalization), not equal to the email. No composition rules.
+
+Errors: `400 invalid_email` (`email`), `400 required` (`firstName`, `lastName`, up to 100 characters each), `400 invalid` (`phone`, up to 40 characters), `400 WEAK_PASSWORD` with `details.reason` set to `TOO_SHORT`, `TOO_LONG` or `EQUALS_EMAIL`; `401 SESSION_INVALID`; `429 RATE_LIMITED`; `503 ACCOUNTS_UNAVAILABLE`.
+
+## Verify the Email
+
+`POST /account/verify-email`
+
+```json Request
+{ "token": "TOKEN_FROM_THE_LINK" }
+```
+
+```json Response 200
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9.YOUR_LOGIN_TOKEN",
+  "expiresAt": "2027-02-25T10:00:00.000Z",
+  "customer": {
+    "id": 77,
+    "email": "jane@example.com",
+    "pendingEmail": null,
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "phone": "+351912345678",
+    "locale": "en",
+    "createdAt": "2026-11-27T09:58:00.000Z"
+  }
+}
+```
+
+A successful verification **logs the customer in**: it merges the guest cart and returns a login token. Store it and drop the guest cookie. Every failure (unknown, used, expired token, blocked customer) answers `400 TOKEN_INVALID`. Offer the resend form then.
+
+```tsx src/app/(store)/account/verify-email/page.tsx
+import VerifyEmailForm from "./verify-email-form";
+
+export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
+  const { token } = await searchParams;
+  if (!token) return <p>This link is incomplete. Request a new one from the login page.</p>;
+  return <VerifyEmailForm token={token} />;
+}
+```
+
+```tsx src/app/(store)/account/verify-email/verify-email-form.tsx
+"use client";
+
+import { useActionState } from "react";
+import { verifyEmail } from "../actions";
+
+export default function VerifyEmailForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState(verifyEmail, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="token" value={token} />
+      <button disabled={pending}>Confirm my email</button>
+      {state && !state.ok && <p>This link is invalid or has expired. Request a new one.</p>}
+    </form>
+  );
+}
+```
+
+## Resend the Verification Email
+
+`POST /account/verify-email/resend` with `{ "email": "jane@example.com" }`. Always answers `202 { "status": "ACCEPTED" }`. Strapi sends an email only for a registered, unverified, unblocked account. No session needed.
+
+## Log In
+
+`POST /account/login`
+
+```json Request
+{ "email": "jane@example.com", "password": "correct horse battery" }
+```
+
+The success answer has the same shape as the verify email answer. Store the token, drop the guest cookie, and reload the cart: it now holds the merged lines (same variants add up, codes are combined, and the guest's destination, shipping method, gift choices and locale win when set).
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `INVALID_CREDENTIALS` | Wrong email or password, a guest customer, or a blocked one. Always the same answer. |
+| 403 | `EMAIL_NOT_VERIFIED` | Right password, but the email is not verified yet. Offer to resend the verification email. |
+| 401 | `SESSION_INVALID` | No guest session. |
+| 429 | `RATE_LIMITED` | 10 tries per minute per IP, or 5 failed tries per 15 minutes per email. |
+| 503 | `ACCOUNTS_UNAVAILABLE` | Accounts are not set up on the server. |
+
+There is no account lockout: the limits only slow down guessing.
+
+## Forgot and Reset Password
+
+`POST /account/password/forgot` with `{ "email": "jane@example.com" }`. Always answers `202 { "status": "ACCEPTED" }`. Strapi sends the reset email only to a registered, unblocked account (verified or not). No session needed.
+
+`POST /account/password/reset`
+
+```json Request
+{ "token": "TOKEN_FROM_THE_LINK", "password": "a brand new passphrase" }
+```
+
+Answers `204`. The reset also marks the email verified (the link proves ownership), **ends every login session** of the customer and sends a "password changed" email. Send the customer to the login page. Strapi checks the password rules before it uses the token, so a weak password does not burn the link.
+
+Errors: `400 WEAK_PASSWORD` (with `reason`), `400 TOKEN_INVALID`, `401 SESSION_INVALID`, `429 RATE_LIMITED`.
+
+Your `/account/reset-password` page serves both cases: with a `token` in the query string, show the "new password" form; without one (the link in the "registration attempt" email), show the "forgot password" form.
+
+## Log Out
+
+`POST /account/logout` answers `204`, also when the session was already gone. Drop the customer cookie. Open a new guest session only when the visitor needs one again.
+
+## Profile
+
+`GET /account/me` returns the profile (the `customer` object shown above). `pendingEmail` holds an email change that waits for confirmation.
+
+`PUT /account/me` changes only `firstName`, `lastName`, `phone` (send `null` to clear it) and `locale`. Send only the fields you change. It returns the updated profile.
+
+```json Request
+{ "firstName": "Janet", "phone": null, "locale": "pt" }
+```
+
+Errors: `400 required` or `too_long` (names, up to 100 characters), `400 invalid` (`phone`, up to 40 characters), `400 invalid_locale`.
+
+## Change the Password
+
+`POST /account/password`
+
+```json Request
+{ "currentPassword": "correct horse battery", "newPassword": "an even better passphrase" }
+```
+
+```json Response 200
+{ "token": "eyJhbGciOiJIUzI1NiJ9.YOUR_NEW_LOGIN_TOKEN", "expiresAt": "2027-02-25T10:00:00.000Z" }
+```
+
+**Replace the customer cookie with the new token.** The change ends every other session of the customer and sends a "password changed" email. Errors: `400 INVALID_CREDENTIALS` (wrong current password; note the `400`, not `401`), `400 WEAK_PASSWORD`, `429 RATE_LIMITED` (5 tries per 15 minutes per session).
+
+## Change the Email
+
+`POST /account/email`
+
+```json Request
+{ "currentPassword": "an even better passphrase", "newEmail": "jane.doe@example.com" }
+```
+
+Answers `204`. Strapi stores the new email as pending (it shows in `pendingEmail`) and sends a confirmation link to the **new** address. A new request replaces the previous one.
+
+Errors: `400 invalid_email` or `same_email` (`newEmail`), `400 INVALID_CREDENTIALS`, `409 EMAIL_IN_USE` (another customer has it), `429 RATE_LIMITED`.
+
+`POST /account/email/confirm` with `{ "token": "TOKEN_FROM_THE_LINK" }`
+
+Needs any session, guest or login, because the link can open on another device. Answers `204`. Strapi swaps the email, moves the store credits and promotion usage to the new address, ends every other login session (it keeps the current one when it belongs to that customer) and tells the old address. Errors: `400 TOKEN_INVALID`, `409 EMAIL_IN_USE`.
+
+## Orders
+
+`GET /account/orders?page=1&pageSize=10`
+
+Lists the customer's orders, newest first. `pageSize` defaults to 10 and caps at 50. Each result has the [order status](/frontend/guides/ecommerce/payments#order-status) shape. Use `GET /orders/:publicId/status` or `POST /orders/:publicId/payment` with the login session to follow or pay any of them.
+
+```json Response 200
+{
+  "results": [
+    {
+      "publicId": "3f6c1d2e-8b7a-4c1f-9e2d-5a4b3c2d1e0f",
+      "reference": "#1042",
+      "createdAt": "2026-11-27T10:02:11.000Z",
+      "total": 4990,
+      "orderStatus": "OPEN",
+      "paymentStatus": "PAID",
+      "paymentResult": "PAID",
+      "currency": "EUR",
+      "totals": { "itemsOriginal": 5000, "productDiscount": 0, "subtotal": 5000, "orderDiscount": 500, "shippingTotal": 490, "total": 4990, "paid": 4990, "due": 0 },
+      "lines": [],
+      "promotions": [],
+      "shipping": { "name": "Standard delivery" },
+      "locale": "en"
+    }
+  ],
+  "pagination": { "page": 1, "pageSize": 10, "total": 1, "pageCount": 1 }
+}
+```
+
+`GET /account/orders/:publicId` returns one order in the same shape. Another customer's order answers `404 ORDER_NOT_FOUND`.
+
+## Sessions
+
+`GET /account/sessions` lists the customer's live login sessions, so they can see where they are logged in:
+
+```json Response 200
+{
+  "sessions": [
+    {
+      "id": 15,
+      "createdAt": "2026-11-20T08:00:00.000Z",
+      "lastUsedAt": "2026-11-27T10:00:00.000Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+      "ipPrefix": "203.0.113.0/24",
+      "current": true
+    }
+  ]
+}
+```
+
+`ipPrefix` keeps only the network part of the IP (IPv4 `/24`, IPv6 `/48`). `userAgent` comes from the `X-Storefront-Client-User-Agent` header you send at login.
+
+- `DELETE /account/sessions/:id` ends one session and answers `204`. It can be the current one: then drop the cookie. A session of another customer answers `404 NOT_FOUND`.
+- `POST /account/sessions/revoke-others` ends every session except the current one and answers `204`.
+
+## Blocked Customers
+
+The store owner can block a customer. Blocking ends all their sessions. After that, login answers `INVALID_CREDENTIALS`, the email links answer `TOKEN_INVALID`, register, resend and forgot password do nothing, and guest checkout with that email answers `403 CUSTOMER_BLOCKED`. Show a neutral message and the store's support contact.
+
+# File: frontend/guides/ecommerce/errors.mdx
+
+---
+title: "Errors and rate limits"
+description: "Handle every error code and rate limit of the storefront API."
+---
+
+Every error uses Strapi's error format:
+
+```json
+{
+  "data": null,
+  "error": {
+    "status": 409,
+    "name": "ConflictError",
+    "message": "Invalid request",
+    "details": {
+      "code": "TOTAL_CHANGED",
+      "errors": [{ "path": "expectedTotal", "code": "TOTAL_CHANGED", "detail": "5190" }]
+    }
+  }
+}
+```
+
+- `details.code` is the code to branch on. For a `400`, it is the first error's code. For a `409`, it is the first conflict code.
+- `details.errors` (when present) lists every problem as `{ path, code, detail? }`. `path` points at the field, for example `lines.0.quantity` or `shippingAddress.postalCode`. Use it to show messages next to the right input.
+- `WEAK_PASSWORD` adds `details.reason`.
+- A `403` from a wrong token has no `details.code`.
+- While the e-commerce module is off, every route answers `404` with no `details.code`.
+- A `500` carries no details.
+
+## Status Codes
+
+| Status | Codes |
+|---|---|
+| 400 | Field codes: `required`, `invalid`, `too_long`, `too_many`, `invalid_email`, `invalid_country`, `invalid_locale`, `invalid_number`, `invalid_sort`, `invalid_amount`, `invalid_idempotency_key`, `same_email`. Business codes: `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `SHIPPING_UNAVAILABLE`, `PROMOTION_CODE_INVALID`, `VERIFICATION_CODE_INVALID`, `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE`, `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `TOKEN_INVALID`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS` (password and email change) |
+| 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`, `INVALID_CREDENTIALS` (login) |
+| 403 | `ACCOUNTS_DISABLED`, `EMAIL_NOT_VERIFIED`, `CUSTOMER_BLOCKED`; no code for a wrong API token |
+| 404 | `NOT_FOUND` (catalog, sessions), `ORDER_NOT_FOUND`; no code while the e-commerce module is off |
+| 409 | `TOTAL_CHANGED`, `PROMOTION_UNAVAILABLE`, `EMAIL_VERIFICATION_REQUIRED`, `EMAIL_IN_USE`, `STORE_CREDIT_INSUFFICIENT`, `STORE_CREDIT_CONFLICT`, `NOTHING_DUE`, `PAYMENT_PENDING`, `ACTION_NOT_AVAILABLE`, `VERIFICATION_CONFLICT`, `IDEMPOTENCY_KEY_CONFLICT` |
+| 429 | `RATE_LIMITED`, `VERIFICATION_LOCKED` |
+| 502 | `STRIPE_UNREACHABLE`, `STRIPE_REQUEST_FAILED`, `EMAIL_SEND_FAILED`, `PICKUP_SEARCH_FAILED` and other carrier codes |
+| 503 | `STRIPE_NOT_CONFIGURED`, `STOREFRONT_URL_MISSING`, `EMAIL_NOT_CONFIGURED`, `ACCOUNTS_UNAVAILABLE` |
+| 500 | Unexpected error, no details |
+
+## Retries
+
+- **`401`**: drop the dead cookie (`SESSION_INVALID` or `CUSTOMER_SESSION_INVALID`), open a new session when needed, and repeat the call once. Never repeat an order on a new session.
+- **`409`**: re-read the data (quote, store credit, status) and show the change. Retry `VERIFICATION_CONFLICT` and `IDEMPOTENCY_KEY_CONFLICT` as they are.
+- **`429`**: wait the `Retry-After` seconds (also in `details.retryAfter`). Tell the customer to try again later.
+- **`502`**: a provider failed. Retry a few times with a growing delay. For orders, keep the same idempotency key.
+- **`503`**: a setup problem on the store. Show a friendly message and alert the store owner. Retrying does not help.
+
+## Rate Limits
+
+Strapi counts requests in fixed windows, per rule and per dimension: per session, per client IP (only with a valid `X-Storefront-Client-IP`) and per email (normalized and hashed, never stored in clear). A request counts only when every dimension allows it, so a request refused by one limit spends nothing in the others.
+
+| Rule | Routes | Per session | Per client IP | Per email |
+|---|---|---|---|---|
+| `session.create` | `POST /checkout/session` (new sessions only) | | 20 / 60 min | |
+| `catalog` | products, categories, collections | | 600 / 1 min | |
+| `cart.quote` | `GET /cart`, `POST /cart/quote`, pickup points | 120 / 10 min | 600 / 10 min | |
+| `discount.apply` | `POST /discounts/apply` | 20 / 10 min | 60 / 60 min | |
+| `storeCredit.check` | `POST /store-credit/check` | 10 / 10 min | 30 / 60 min | |
+| `email.send` | `POST /checkout/email-verification` | 3 / 15 min | 10 / 60 min | 5 / 60 min |
+| `email.confirm` | `POST /checkout/email-verification/confirm` | 10 / 15 min | 30 / 60 min | 5 / 60 min |
+| `order.create` | `POST /orders` | 5 / 10 min | 20 / 60 min | |
+| `order.read` | payment link, order status | 120 / 10 min | | |
+| `account.register` | `POST /account/register` | | 20 / 60 min | 5 / 60 min |
+| `account.email` | resend verification, forgot password | | 20 / 60 min | 3 / 60 min |
+| `account.login` | `POST /account/login` | | 10 / 1 min | 5 / 15 min (failed logins only) |
+| `account.token` | verify email, reset password, confirm email change | | 20 / 60 min | |
+| `account.private` | logout, me, orders, sessions | 120 / 10 min | | |
+| `account.password` | change password, change email | 5 / 15 min | | |
+
+Over a limit, Strapi answers `429` with a `Retry-After` header and `details: { code: "RATE_LIMITED", retryAfter }`. Password hashing also has a small queue on the server: when it is full, account routes answer `429 RATE_LIMITED` with a short `Retry-After`.
+
+<Warning>
+  The counters live in memory on the Strapi process. They are exact only with a single Strapi instance, and they reset
+  when Strapi restarts.
+</Warning>
+
+# File: frontend/guides/ecommerce/go-live.mdx
+
+---
+title: "Go live checklist"
+description: "Check everything before your store goes live."
+---
+
+<AccordionGroup>
+  <Accordion title="Security">
+    - `STOREFRONT_API_TOKEN` exists only on the server, never with a `NEXT_PUBLIC_` prefix.
+    - Session cookies are `HttpOnly`, `Secure`, `SameSite=Lax`.
+    - Route Handlers that change data check the `Origin` header.
+    - `X-Storefront-Client-IP` comes from a header your infrastructure controls.
+    - The storefront domain is not in `strapi::cors` for the storefront routes.
+  </Accordion>
+  <Accordion title="Store setup">
+    - The storefront URL is set and matches your domain.
+    - Stripe keys are live, the webhook points at Strapi and subscribes the seven events.
+    - The success and cancel paths match your pages.
+    - The email templates link to your account pages, in every language.
+    - Markets and shipping methods cover the countries your checkout offers.
+  </Accordion>
+  <Accordion title="Flows to test">
+    - Add to cart without a cookie creates one session, not one per page view.
+    - A quote with a sold out line shows the problem and keeps the cart.
+    - A code that needs a verified email walks through the 6 digit code.
+    - A changed price during checkout shows the new total (`TOTAL_CHANGED`).
+    - A double click on "Place order" creates one order.
+    - The success page handles `UNPAID`, `PROCESSING` and `PAID`.
+    - Login merges the guest cart. Logout keeps the cart on the account.
+    - A password change keeps the customer logged in on this device and logs out the others.
+    - A revoked session drops the cookie and the customer continues as a guest.
+  </Accordion>
+</AccordionGroup>
 
 # File: hosting/plans.mdx
 
