@@ -1173,7 +1173,13 @@ You can add a custom field to any collection type, single type or component.
 **Step 3**: Select the collection type, single type or component you want to change.\
 **Step 4**: Click "Add another field".\
 **Step 5**: Go to the <i>Custom</i> tab.\
-**Step 6**: Select "Littlebox Image" or "Littlebox Slug".\
+**Step 6**: Select "Littlebox Image" or "Littlebox Slug".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-custom-tab.png"
+/>
+
 **Step 7**: Fill in the field settings. Each field page explains them.\
 **Step 8**: Click "Finish", then click "Save".
 
@@ -1227,12 +1233,22 @@ each one (`thumbnail`, `small`, `medium` and `large`).
 | Height (px) | Optional, from 1 to 6000. The suggested height of every image. |
 | Lock this size | Saves every image at exactly the width and height above. It needs both values. |
 
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-basic-settings.png"
+/>
+
 **Step 8**: Go to the <i>Advanced settings</i> tab if you need these settings:
 
 | Setting | What it does |
 |---|---|
 | Required field | You can't save a document while the field is empty. In gallery mode, it needs at least one image. |
 | Maximum images | Gallery mode only. The most images the gallery can hold. Leave it empty for no limit. |
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-advanced-settings.png"
+/>
 
 **Step 9**: Click "Finish", then click "Save".
 
@@ -1260,8 +1276,14 @@ If you change the size settings later, Strapi keeps the images you already saved
 - or click "Choose from the Media Library" and pick an image that is already there.
 
 **Step 4**: Crop the image (see below).\
-**Step 5**: Click "Confirm".\
-**Step 6**: Save the document.
+**Step 5**: Type the alternative text of the image.\
+**Step 6**: Click "Confirm".\
+**Step 7**: Save the document.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-add-dialog.png"
+/>
 
 The image file can be up to 15 MB.
 
@@ -1270,6 +1292,11 @@ When you pick an image from the Media Library, Strapi never changes or deletes i
 ### Crop the image
 
 The crop area has a fixed frame. The part of the image inside the frame is the final image.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-crop.png"
+/>
 
 - **Move** the image: drag it. The arrow keys move it 1 px, or 10 px with <kbd>Shift</kbd>.
 - **Zoom**: use the slider, the mouse wheel or a pinch on the trackpad.
@@ -1298,12 +1325,22 @@ The editor warns you about three things:
 
 ## Manage the images
 
-**Single image**: the field shows the image with three actions: "Replace", "Edit alt text" and "Remove".
+**Single image**: the field shows the image, its size and its alt text, with three actions: "Replace", "Edit alt text" and "Remove".
 
 **Gallery**: the field shows the images as thumbnails.
 - Drag the thumbnails to change their order.
 - Click "Add image" to add another one. The button hides when the gallery reaches its maximum.
-- Click a thumbnail to open its details. There you see the image and its size, edit its alt text or remove it.
+- Click a thumbnail to open its details. There you see the image and its size, change its alt text and click "Save alt text", or remove it.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-field-filled.png"
+/>
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-custom-fields-image-detail.png"
+/>
 
 The **alt text** (alternative text) describes the image for screen readers and search engines. Write a short
 sentence that says what the image shows, for example "Littlebox Strapi Suite T-shirt on a wooden table".
@@ -1442,7 +1479,7 @@ In the Content Manager, the field shows the full path of the page: the language,
 
 <img
   style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-6.png"
+  src="/images/backend-custom-fields-slug-follows-title.png"
 />
 
 **It follows the title.** In a new document, the slug changes as you type the title. When you save the document for
@@ -1457,7 +1494,7 @@ right away.
 
 <img
   style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-7.png?v2"
+  src="/images/backend-custom-fields-slug-edit.png"
 />
 
 ### The prefix
