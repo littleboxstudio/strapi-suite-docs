@@ -30,8 +30,6 @@ The Littlebox Strapi Suite is a plugin designed to enhance Strapi for building a
 </CardGroup>
 
 
-
-
 # File: community-support.mdx
 
 ---
@@ -72,6 +70,7 @@ I'm a software developer based in Lisbon. In 2002 I started to work with softwar
 Visit my [LinkedIn profile](https://www.linkedin.com/in/filipemoraes/).\
 Thank you!
 
+
 # File: license.mdx
 
 ---
@@ -85,6 +84,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.​
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 
 # File: repositories.mdx
 
@@ -154,6 +154,7 @@ Below is the list of features that the plugin adds to Strapi. It’s ideal for b
     Explore our hosting solutions for staging and production environments.
   </Card>
 </CardGroup>
+
 
 # File: backend/installation.mdx
 
@@ -241,1137 +242,6 @@ which appears right below it.
 </CardGroup>
 
 
-# File: backend/guides/duplicate-content.mdx
-
----
-title: "Duplicate content"
-description: "Copy all the content of the default language into another language in one action, translated with AI, with the relations pointing at the copies in that language."
----
-
-When you add a new language to Strapi, every page, every entry and every product has to exist in that language
-too. Doing it by hand means creating each document again, translating it and connecting every relation one by one.
-
-"Duplicate content" does it in one action. It copies all the content of the default language into the language you
-choose, translates the texts with AI and connects the relations to the copies in the new language.
-
-## Before you start
-
-- Add the target language in <i>Settings</i> → <i>Internationalization</i>. The source is always the default
-  language, so you need at least one other language.
-- Turn on internationalization (i18n) for the content types you want to duplicate. Content types without i18n have
-  no language, so the duplication leaves them alone.
-- To translate the texts, turn on "Translate with artificial intelligence" and save an OpenAI API key in the
-  [AI translation settings](/backend/guides/translations#settings). The duplication uses the same key and model.
-  Without them, the content is still copied, but with the original text.
-- Give the "Duplicate content" permission to the roles that should use it (see [Permission](#permission)). Super
-  Admins have it by default.
-
-## Duplicate the content
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: On the "Duplicate content" card, click "Duplicate".
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-card.png"
-/>
-
-The card also shows the result and the date of the last run, and the language it went to.
-
-**Step 4**: Choose the options and click "Review".
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-options.png"
-/>
-
-**Source language (default)**\
-The default language of Strapi. It can't be changed: the duplication always starts from the default language.
-
-**Target language**\
-The language that receives the copies. You can choose any configured language other than the default one.
-
-**Existing content in the target language**\
-What to do when a document already exists in the target language:
-
-- **Skip**: leaves it as it is, status included. It is still used as the related document for the other copies.
-- **Replace**: turns it into a translated copy of the default language. Every translated field takes the value of
-  the original, including empty ones: a field that is empty in the original is emptied in the target.
-
-Documents that exist only in the target language, with no version in the default language, are never changed.
-
-**Status**\
-Only for content types with Draft & Publish:
-
-- **Follow the original**: a draft stays a draft and a published document is published. When a published document
-  has newer changes in its draft, the copy gets both: the published version and the draft.
-- **Keep everything as a draft**: every copy is saved as a draft only, so you can review it before publishing.
-  With "Replace", only the draft of an existing document is replaced. Its published version stays online until
-  someone publishes the new one.
-
-**Include e-commerce translations**\
-Shows only while the [e-commerce module](/backend/guides/ecommerce/overview) is on. It also duplicates the
-translations of products, variants, categories, collections and tags (name, slug, descriptions and SEO fields),
-and the e-mail templates customized in the default language. "Skip" and "Replace" work the same way for them.
-
-**Step 5**: Check the summary and click "Confirm".
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-summary.png"
-/>
-
-The summary lists how many documents each content type has in the default language, and how many e-commerce items
-will be processed. When AI translation is not available, it says so here, before anything starts.
-
-<Note>
-Every text goes through the AI translation. The translations are generated by the OpenAI account that owns the API
-key, and each one is billed to that account.
-</Note>
-
-## Follow the progress
-
-The duplication runs on the server and can take a few minutes. The window shows how many documents are done and
-which one is being processed.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-progress.png"
-/>
-
-You can close the window and keep working. Click "Duplicate" on the card again to come back to the progress. Only
-one duplication runs at a time: while one runs, a new one can't start.
-
-## The report
-
-When the duplication ends, the window shows the report.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-report.png"
-/>
-
-| Line | Meaning |
-|---|---|
-| Duplicated | Documents created in the target language. |
-| Replaced | Documents that already existed in the target language and were replaced. |
-| Skipped | Documents that already existed in the target language and were left as they were. |
-| Not translated | Documents copied with the original text, in full or in part, because the AI translation failed or is not available. |
-| Failed | Documents that couldn't be saved in the target language. |
-
-Click "New duplication" to start another one, for example into another language.
-
-### Failures and notes
-
-A document that fails doesn't stop the duplication: the others carry on. The report lists every failure with its
-content type, its title and the reason, so you can fix the document and run the duplication again.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-report-failures.png"
-/>
-
-In the example above, Strapi refused to save the "Homepage" because its SEO description was longer than the 160
-characters the field allows. Fix the cause in the default language, or create that version by hand, and run the
-duplication again with "Skip" to process only what is missing.
-
-The same list also shows notes, for example a relation left empty because the related document is outside the
-duplication or failed.
-
-### AI errors
-
-When the AI returns errors, the report shows them in an orange box. The texts that couldn't be translated are copied
-with the original text, and those documents count as "Not translated".
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-report-ai-errors.png"
-/>
-
-The message comes from OpenAI. In the example above, the account had no credits left. Fix the cause, then run the
-duplication again with "Replace" to translate those documents.
-
-## What is copied
-
-**Content types**\
-Every collection type and single type whose name starts with `api::` and has internationalization turned on.
-Strapi's own content types (such as users, the admin panel and the Media Library) and the plugin's own content
-types are never duplicated.
-
-**Fields**\
-Only the fields that are translated per language. Fields that are not localized are shared by every language, so
-they don't need a copy.
-
-**Translated texts**\
-The same fields that [Translate with AI](/backend/guides/translations#translate-with-ai) translates: text, rich text
-and blocks. URLs and empty values are left as they are.
-
-Every translation respects the size of its field: the maximum length set in the Content-Type Builder, or 255
-characters for a short text field without one. The AI is told the limit and rewrites the text shorter when needed.
-If a translation is still too long, it is asked again once; if it still doesn't fit, that text keeps the original
-and the document counts as "Not translated".
-
-**Components and dynamic zones**\
-Copied with everything inside them.
-
-**Media and the image field**\
-The copies use the same files. Nothing is uploaded again.
-
-**Relations**\
-A relation to a localized content type points at the copy of the related document in the target language. The
-duplication copies the related documents first, so the relation always has something to point at. When two
-documents point at each other, it creates one of them without that relation, copies the other one, then comes back
-and sets the missing relation.
-
-Relations to content types that are not localized are copied as they are.
-
-**Slug and page attributes**\
-The [slug](/backend/guides/custom-fields/slug) is translated and cleaned with the slug rules. If it is already in
-use, the slug module adds a number at the end to keep it unique. The parent page points at the parent's copy in the
-target language. The template, priority and change frequency are copied as they are.
-
-**Not copied**\
-Menus, parameters and the plugin's Translations module are not part of the duplication.
-
-<Tip>
-If the duplication stops halfway, for example because the server restarted, the report shows "Interrupted". Run it
-again with "Skip": it continues with the documents that are still missing.
-</Tip>
-
-## Permission
-
-The feature has its own permission, so you can choose which roles can duplicate content.
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to <i>Settings</i> → <i>Roles</i> and open the role.\
-**Step 3**: Go to the <i>Plugins</i> tab and open "Littlebox strapi suite".\
-**Step 4**: Under "Duplicate", check "Duplicate content".\
-**Step 5**: Click "Save".
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-duplicate-permission.png"
-/>
-
-Users without the permission don't see the "Duplicate content" card. The duplication saves the documents on behalf of
-the user who started it, and it doesn't check that user's Content Manager permissions for each content type.
-
-## Good to know
-
-- Run only one Strapi server while a duplication runs. A second server starting up marks the running duplication as
-  "Interrupted".
-- Strapi keeps the report of the last 20 duplications.
-- A duplication can't be undone. Before the first run on a live site, take a backup of the database.
-
-
-# File: backend/guides/menus.mdx
-
----
-title: 'Menus'
-description: 'Learn how to create dynamic menus and connect them to the frontend using the API'
----
-
-Menus is a module that lets you manage navigation menus through an intuitive drag-and-drop interface.
-It also provides a simple API for easy integration with the frontend.
-
-You can build the frontend however you like, but our [ready-to-use Next.js Frontend](/frontend/introduction) makes integration easier by handling repetitive tasks for you.
-
-## How to create a menu?
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Menu".\
-**Step 4**: Click "Create new entry".\
-**Step 5**: Set a title and a UID. The UID is used to fetch menu data through the [API](/backend/guides/menus#api).
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-menu-step-1.png"
-/>
-**Step 6**: Add new items to the menu.\
-**Step 7**: Click the `::` icon to drag and reorder the items.\
-**Step 8**: To create nested items, click the `+` icon on an existing item.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-menu-step-3.png"
-/>
-
-**Step 9**: Click the `edit` icon to view or edit the link properties. You can either set a custom URL or link to existing content using a defined [slug](/backend/guides/slug). This is useful because if the content slug changes, the menu updates automatically. You can also define the link target:
-- `_blank` Opens the linked document in a new window or tab.
-- `_self`	Opens the linked document in the same frame as it was clicked.
-- `_parent`	Opens the linked document in the parent frame.
-- `_top` Opens the linked document in the full body of the window.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-menu-step-2.png"
-/>
-
-**Step 10**: Each menu item includes metadata. You can use this metadata to build more dynamic and visually rich menus on the frontend, making it easier to manage everything in one place.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-menu-step-4.png"
-/>
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-menu-step-5.png"
-/>
-
-## API
-
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/menus?locale=<LOCALE>"
-```
-```json
-[
-    {
-        "id": 1,
-        "documentId": "rvycb4q234yqz47g1v69mzkm",
-        "title": "Header",
-        "uid": "header",
-        "locale": "en",
-        "createdAt": "2025-04-13T19:43:24.092Z",
-        "updatedAt": "2025-04-13T19:48:35.207Z",
-        "publishedAt": "2025-04-13T19:43:24.092Z",
-        "children": [
-            {
-                "id": 1,
-                "documentId": "k6phd1g4cf7ysqw527ok78d5",
-                "menuId": "rvycb4q234yqz47g1v69mzkm",
-                "parentId": null,
-                "title": "Experiences",
-                "url": "experiences",
-                "target": "_self",
-                "order": 1,
-                "metadata": {},
-                "createdAt": "2025-04-13T19:48:35.216Z",
-                "updatedAt": "2025-04-13T19:48:35.216Z",
-                "publishedAt": "2025-04-13T19:48:35.216Z",
-                "children": [
-                    {
-                        "id": 2,
-                        "documentId": "leb5vbdlthaw9uvbfo8njwsv",
-                        "menuId": "rvycb4q234yqz47g1v69mzkm",
-                        "parentId": "1",
-                        "title": "Dolphin Watching",
-                        "url": "experiences/dolphin-watching",
-                        "target": "_blank",
-                        "order": 1,
-                        "metadata": {},
-                        "createdAt": "2025-04-13T19:48:35.224Z",
-                        "updatedAt": "2025-04-13T19:48:35.224Z",
-                        "publishedAt": "2025-04-13T19:48:35.225Z",
-                        "children": []
-                    }
-                ]
-            },
-            {
-                "id": 3,
-                "documentId": "zakerhh8fx912il34lxkj04f",
-                "menuId": "rvycb4q234yqz47g1v69mzkm",
-                "parentId": null,
-                "title": "Transfer",
-                "url": "transfer",
-                "target": "_self",
-                "order": 2,
-                "metadata": {},
-                "createdAt": "2025-04-13T19:48:35.234Z",
-                "updatedAt": "2025-04-13T19:48:35.234Z",
-                "publishedAt": "2025-04-13T19:48:35.234Z",
-                "children": []
-            }
-        ]
-    }
-]
-```
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/page-attributes.mdx
-
----
-title: 'Page Attributes'
-description: 'Learn how to use a page`s attributes'
----
-
-Any document can be treated as a page once a slug is assigned.
-This makes it possible to define properties that support frontend integration, such as setting a parent document and 
-inheriting its [slug](/backend/guides/slug) to create a hierarchical URL.
-
-## Parent
-It’s useful when defining a page hierarchy, where the child automatically inherits the parent’s slug. This creates a clean, SEO-friendly URL.
-
-For example, in an application with a news listing page at `/news`, clicking on a news item opens a detail page with a URL based on the parent page.
-In this case, the URL combines the parent slug `/news` with the news title, such as "Littlebox Suite helped me build websites faster", resulting in a final URL like `/news/littlebox-suite-helped-me-build-websites-faster`.
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Content-Type Builder</i>.\
-**Step 3**: Create a new single type called `news`.\
-**Step 4**: Add the [slug](/backend/guides/slug) custom field and title field.\
-**Step 5**: Create a new collection type called `news`.\
-**Step 6**: Add the custom [slug](/backend/guides/slug) field and title field.\
-**Step 7**: Go to the <i>Content Manager</i>.\
-**Step 8**: Create a new entry in the single type with the title "News".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-page-attributes-step-1.png"
-/>
-
-**Step 9**: Create a new entry in the collection type with the title "Littlebox Suite helped me build websites faster".\
-**Step 10**: In the left panel, under the Page Attributes section, set the parent to News.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-page-attributes-step-2.png"
-/>
-
-The document automatically inherits the parent’s slug and updates it whenever the parent’s slug changes.
-This hierarchy can extend to three, four, or as many levels as needed. Simply select a parent for each document, as long as that parent also has its own parent.
-
-## Template
-This is useful when used with our [Next.js frontend](/frontend/introduction).\
-This feature injects the document content directly into the template, making integration easier.
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Template".\
-**Step 4**: Click "Create new entry".\
-**Step 5**: Set a name and a UID. The UUID is used to locate the `.jsx` or `.tsx` file where the data will be injected.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-page-attributes-step-3.png"
-/>
-
-**Step 6**: Go to the <i>Content Manager</i>.\
-**Step 7**: Create a new collection or a single type. Check the [requirements](/backend/installation#add-required-fields) before creating a new document.\
-**Step 8**: Select the template created in `step 5` and save it.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-page-attributes-step-4.png"
-/>
-
-For more information on how to retrieve data in the template, read the [template documentation](/frontend/guides/templates) in the frontend section.
-
-## Priority and change frequency
-In SEO, especially in XML sitemaps, the tags priority and changefreq (change frequency) are used to inform search engines about the relative importance of each page and how often the content is likely to change.
-Although these tags don't guarantee that Google or other search engines will follow the suggestions exactly, they still provide helpful guidance.
-
-For more information, read the [sitemap documentation](/frontend/guides/seo#sitemap) in the frontend section.
-
-## API
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/pages?slug=<SLUG>&properties=attributes"
-```
-```json
-{
-    "document": {
-        "id": 26,
-        "documentId": "i111r5p3pa73r6tm71b7lh86",
-        "title": "Littlebox Suite helped me build websites faster",
-        "slug": "news/littlebox-suite-helped-me-build-websites-faster",
-        "createdAt": "2025-04-13T21:32:18.148Z",
-        "updatedAt": "2025-04-13T21:50:12.142Z",
-        "publishedAt": "2025-04-13T21:50:12.161Z",
-        "locale": "en",
-        "localizations": [
-            {
-                "id": 27,
-                "documentId": "i111r5p3pa73r6tm71b7lh86",
-                "title": "Littlebox Suite ajudou-me a construir sites mais rápido",
-                "slug": "pt/noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
-                "createdAt": "2025-04-13T21:37:55.693Z",
-                "updatedAt": "2025-04-13T22:05:35.160Z",
-                "publishedAt": "2025-04-13T22:05:35.185Z",
-                "locale": "pt"
-            }
-        ]
-    },
-    "attributes": {
-        "template": "default",
-        "priority": "0.5",
-        "frequency": "never",
-        "parent": {
-            "id": "wnzxub0s3ghckznjdkshgcw7",
-            "model": "api::page.page"
-        }
-    }
-}
-```
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/parameters.mdx
-
----
-title: 'Parameters'
-description: 'Learn how to create parameters and connect them to the frontend using the API'
----
-
-Parameters are used to control behavior without changing the source code.
-They store important information that the system need at runtime across different environments.
-
-## How to create a parameter?
-
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Parameter".\
-**Step 4**: Click "Create new entry".\
-**Step 5**: Set the value, the UID, and whether the parameter is `private` (available only to the backend and other plugins) or `public` (also available to the frontend).
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-parameters-step-1.png"
-/>
-
-## API
-
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/parameters"
-```
-```json
-[
-    {
-        "uid": "recaptcha-public-key",
-        "value": "iuyTYYT7ybknokdiuYTtdjapodu"
-    }
-]
-```
-
-This request will only return public parameters. To get the private parameters from the Strapi backend (e.g. for use in other plugins), use the `@strapi/strapi/admin` library:
-
-```javascript
-import { getFetchClient } from '@strapi/strapi/admin';
-const { get } = getFetchClient();
-const data = await get('/littlebox-strapi-suite/admin/parameters');
-```
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/sitemap.mdx
-
----
-title: 'Sitemap'
-description: 'Learn how to create parameters and connect them to the frontend using the API'
----
-
-The sitemap helps search engines (like Google) understand the structure of your site.
-It lists all important pages, making indexing easier and improving visibility in search results.
-
-## API
-
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/pages?properties=attributes"
-```
-```json
-[
-    {
-        "id": 69,
-        "documentId": "un6hqh6smm657hwf0n06xm72",
-        "slug": "noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
-        "locale": "pt",
-        "updatedAt": "2025-04-14T22:19:21.283Z",
-        "attributes": {
-            "template": "default",
-            "priority": "0.5",
-            "frequency": "weekly"
-        },
-        "localizations": [
-            {
-                "id": 74,
-                "documentId": "un6hqh6smm657hwf0n06xm72",
-                "slug": "en/news/littlebox-suite-helped-me-build-websites-faster",
-                "locale": "en",
-                "updatedAt": "2025-04-14T23:45:50.237Z",
-                "attributes": {
-                    "template": "default",
-                    "priority": "0.5",
-                    "frequency": "weekly"
-                }
-            },
-            {
-                "id": 76,
-                "documentId": "un6hqh6smm657hwf0n06xm72",
-                "slug": "fr/actualites/littlebox-suite-m-a-aide-a-creer-des-sites-web-plus-rapidement",
-                "locale": "fr",
-                "updatedAt": "2025-04-15T10:49:51.275Z",
-                "attributes": {
-                    "template": "default",
-                    "priority": "0.5",
-                    "frequency": "weekly"
-                }
-            }
-        ]
-    }
-]
-```
-
-With this data, it's possible to build the sitemap using the frontend technology of your choice.\
-However, if you prefer, you can use our [ready-to-go Next.js frontend](/frontend/introduction) as a base, which already implements these solutions.
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/slug.mdx
-
----
-title: 'Slug'
-description: 'Learn how to create slugs and connect them to the frontend using the API'
----
-
-The slug is a URL that clearly and user-friendly identifies the content of a page.
-It’s important because it improves user experience, makes links easier to share, and helps with SEO by allowing search engines to understand what the page is about.
-
-
-## Settings
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Slug".\
-**Step 4**: Click "Settings".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-8.png"
-/>
-
-**Show language slug**\
-Defines whether the default language appears in the URL.
-For example, if the default language is `en` and the parameter is set to `false`, the URL will be `domain.com/news`.
-If the parameter is set to `true`, the URL will be `domain.com/en/news`.
-
-**Home page**\
-Defines which document is used as the home page.
-The content of this document is injected into the template defined within it.
-Read more about [templates](/backend/guides/page-attributes#template). In the list of slugs, the document set as the homepage will display an identification tag.
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-9.png"/>
-
-**Home page slug strategy**\
-Defines which strategy to use for the homepage slug. The following strategies are available:
-- `Language` Every document has a slug. When a document is set as the homepage, the system ignores the slug defined 
-for that document and uses the language slug instead. For example, if the document with the slug `/news` is set as the homepage, 
-the system does not add the slug for the default language, so accessing the root domain `domain.com` will open it. 
-For other languages, the system adds the language slug, such as `domain.com/pt`, which opens the "news" document 
-as the homepage in Portuguese.
-- `Content` The system uses the slug set in the document assigned as the homepage.
-
-## How to create a slug?
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Content-Type Builder</i>.\
-**Step 3**: Select the collection or single type that will be exposed to the frontend through the API.\
-**Step 4**: Click "Add another field to this component".\
-**Step 5**: Go to the <i>Custom</i> tab.\
-**Step 6**: Select the "Littlebox Slug" field.\
-**Step 7**: Fill in the following settings:
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-1.png"
-/>
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-2.png"
-/>
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-3.png"
-/>
-
-**Step 8**: Click "Add another field to this component" again.\
-**Step 9**: Select the "Text" field.\
-**Step 10**: Fill in the following settings:
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-4.png"
-/>
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-5.png"
-/>
-
-The document now includes a slug field.
-The slug can be attached to the title field, so it updates automatically when the title changes. To do this, click the icon next to the `Edit` button.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-6.png"
-/>
-When the `Edit` button is clicked and changes are saved, the slug is detached from the title, and the two fields become independent.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/slug-add-component-step-7.png?v2"
-/>
-
-## API
-### Get data for pages
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/pages?slug=<SLUG>"
-```
-```json
-{
-    "document": {
-        "id": 26,
-        "documentId": "i111r5p3pa73r6tm71b7lh86",
-        "title": "Littlebox Suite helped me build websites faster",
-        "slug": "news/littlebox-suite-helped-me-build-websites-faster",
-        "createdAt": "2025-04-13T21:32:18.148Z",
-        "updatedAt": "2025-04-13T21:50:12.142Z",
-        "publishedAt": "2025-04-13T21:50:12.161Z",
-        "locale": "en",
-        "localizations": [
-            {
-                "id": 27,
-                "documentId": "i111r5p3pa73r6tm71b7lh86",
-                "title": "Littlebox Suite ajudou-me a construir sites mais rápido",
-                "slug": "pt/noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
-                "createdAt": "2025-04-13T21:37:55.693Z",
-                "updatedAt": "2025-04-13T22:05:35.160Z",
-                "publishedAt": "2025-04-13T22:05:35.185Z",
-                "locale": "pt"
-            }
-        ]
-    }
-}
-```
-<Tip>
-  The default language won't show up in the URL slug if the `SHOW LANGUAGE SLUG` setting is turned off in the slug module settings.
-</Tip>
-
-### Get data for homepage
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/pages/home?properties=attributes"
-```
-```json
-{
-    "document": {
-        "id": 53,
-        "documentId": "un6hqh6smm657hwf0n06xm72",
-        "title": "Home PT",
-        "slug": "",
-        "createdAt": "2025-04-14T19:38:34.673Z",
-        "updatedAt": "2025-04-14T22:19:21.242Z",
-        "publishedAt": "2025-04-14T22:19:21.270Z",
-        "locale": "pt",
-        "localizations": [
-            {
-                "id": 59,
-                "documentId": "un6hqh6smm657hwf0n06xm72",
-                "title": "Home EN",
-                "slug": "en",
-                "createdAt": "2025-04-14T22:19:29.371Z",
-                "updatedAt": "2025-04-14T23:45:50.177Z",
-                "publishedAt": "2025-04-14T23:45:50.210Z",
-                "locale": "en"
-            },
-            {
-                "id": 61,
-                "documentId": "un6hqh6smm657hwf0n06xm72",
-                "title": "Home EU",
-                "slug": "en-eu",
-                "createdAt": "2025-04-15T10:49:50.490Z",
-                "updatedAt": "2025-04-15T10:49:51.244Z",
-                "publishedAt": "2025-04-15T10:49:51.263Z",
-                "locale": "en-EU"
-            }
-        ]
-    },
-    "attributes": {
-        "template": "default",
-        "priority": "0.5",
-        "frequency": "weekly"
-    }
-}
-```
-<Tip>
-  To return the page content, add the value "content": `properties=attributes,content`
-</Tip>
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/tabs.mdx
-
----
-title: 'Tabs'
-description: 'Learn how to organize the fields of a content type in tabs and how they are returned by the API'
----
-
-Content types with many fields quickly turn into a long form that is hard to fill in. Tabs group the fields of a
-collection type or a single type, so the editor shows one group at a time. The same groups are kept in the API: the
-fields of each tab are returned inside a property named after the tab, which makes the response easier to consume on
-the frontend.
-
-## How to create tabs?
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Content-Type Builder</i>.\
-**Step 3**: Select the collection type or single type, for example `Pages`, and click "Edit".\
-**Step 4**: Open "Advanced settings".\
-**Step 5**: Under "Tabs", click "Add tab" and give it a name. Repeat for every tab you need.\
-**Step 6**: Click "Finish".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-tabs-step-1.png"
-/>
-
-Tabs can be renamed at any time, reordered by dragging the handle on the left of each row, and removed with the trash
-icon. The order of the list is the order in which the tabs appear in the editor.
-
-<Note>
-Every tab needs a name, and two tabs cannot share the same API key (see [API](#api)). The form shows an error until
-this is fixed.
-</Note>
-
-## How to add fields to a tab?
-**Step 1**: Click "Add another field", or the edit icon of an existing field.\
-**Step 2**: Open "Advanced settings".\
-**Step 3**: In "Tab", pick the tab where the field is shown.\
-**Step 4**: Click "Finish".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-tabs-step-2.png"
-/>
-
-**Step 5**: Click "Save" to apply the changes to the content type.
-
-The field list shows the tab of each field next to its name.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-tabs-step-3.png"
-/>
-
-Any field can be placed in a tab: text, rich text, numbers, dates, media, relations, components, dynamic zones and
-custom fields. Fields left with "None (always visible)" are not part of any tab.
-
-<Note>
-When a tab is removed, the fields that were in it are not deleted. They simply stop belonging to a tab and become
-always visible.
-</Note>
-
-## Editing content
-In the <i>Content Manager</i>, the fields without a tab are shown first, followed by a bar with the tabs and the
-fields of the active tab.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-tabs-step-4.png"
-/>
-
-Switching tabs keeps the changes that were not saved yet, so a document can be filled in across several tabs and saved
-once. The active tab is kept in the URL, as `#ltbTab=content`, which means a link to the document can open it directly
-on a given tab.
-
-## API
-The fields of each tab are returned inside a property named after the tab. The name is turned into a key: it is
-converted to lowercase, accents are removed, spaces become `_` and any other special character is dropped. For
-example, `Hero` becomes `hero` and `Loja - Vitrine` becomes `loja_vitrine`.
-
-```bash
-curl -X GET "/api/pages/k5m5omxnuhvkt4b2qha0ljp4"
-```
-```json
-{
-    "data": {
-        "id": 1,
-        "documentId": "k5m5omxnuhvkt4b2qha0ljp4",
-        "title": "Homepage",
-        "hero": {
-            "heroTitle": "Build websites faster"
-        },
-        "content": {
-            "body": [
-                {
-                    "type": "paragraph",
-                    "children": [{ "type": "text", "text": "Lorem ipsum dolor sit amet." }]
-                }
-            ]
-        }
-    }
-}
-```
-
-The grouping applies to the `find` and `findOne` requests of the REST API and to the routes of the
-[slug](/backend/guides/slug) module, such as `/api/littlebox-strapi-suite/modules/pages/home` and
-`/api/littlebox-strapi-suite/modules/pages?slug=...`.
-
-<Warning>
-Renaming a tab changes its key in the API. Update the frontend whenever a tab is renamed.
-</Warning>
-
-<Note>
-- Only the root level of the response is grouped. `filters`, `sort`, `fields` and `populate` keep using the original
-field names, for example `populate[0]=body`, not `content.body`.
-- A tab whose key matches the name of a field, such as `title`, or a reserved key, such as `id`, `documentId` or
-`locale`, is not grouped and a warning is written to the server log. In the field settings, these tabs are marked as
-conflicting and cannot be picked.
-- Writes through the REST API and GraphQL are not affected: fields are always sent with their original names.
-</Note>
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
-# File: backend/guides/translations.mdx
-
----
-title: 'Translations'
-description: 'Learn how to create translations, translate them with AI and connect them to the frontend using the API'
----
-
-The translations module adapts the content of a website or app to different languages, making it easier for users 
-from various regions to access. Strapi already provides built-in solutions for document internationalization. However, 
-this module is useful for standalone translations that do not belong to any document context.
-
-## How to create translations?
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Translation".\
-**Step 4**: Click "Create new entry".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-step-1.png"
-/>
-<Note>
-Use simple text as the UID for short content, or use an ID for longer or more complex text. In the example above, the text itself serves as the UID because it is simple. However, if it is necessary to include, for example, HTML, use an alias as the UID.
-</Note>
-
-## Translate with AI
-The module can write the translations for you, using the OpenAI API. It works in two places: on the module list,
-where it translates the entries of the module itself, and on the content manager, where it translates a whole document.
-
-The prompt is written to produce copy that reads as if a native speaker had written it, not a literal
-translation. It replaces idioms and figures of speech with the expression a native speaker would actually use in the
-same situation, keeps the register and the length of the original, never uses hyphens or dashes to join ideas, and
-leaves placeholders such as `{name}` or `%s`, HTML tags, URLs, email addresses, numbers and brand names untouched.
-
-<Note>
-The translations are generated by the OpenAI account that owns the API key, and each one is billed to that account.
-</Note>
-
-### Settings
-**Step 1**: Access the Strapi admin panel.\
-**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
-**Step 3**: Select "Translation".\
-**Step 4**: Click "Settings".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-ai-step-2.png"
-/>
-
-**Translate with artificial intelligence**\
-Turns the feature on. While it is off, nothing changes in the admin panel and no request is ever sent to OpenAI.
-
-**OpenAI API key**\
-The key used to generate the translations. It is stored on the server and is never sent back to the browser: the
-field shows it masked, as `sk-********a1B2`, and leaving the field empty keeps the key that is already stored. To
-replace it, type the new key and save.
-
-**OpenAI model**\
-The model used to generate the translations. It defaults to `gpt-4o`. Any model served by the OpenAI chat
-completions API can be used here.
-
-<Tip>
-A key restricted to the `Chat completions` capability, with the `Write` permission, is enough. Every other capability
-can be left as `None`.
-</Tip>
-
-### Translate the entries of the module
-Once the feature is enabled, a "Translate with AI" button appears next to "Create new entry".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-ai-step-1.png"
-/>
-
-**Step 1**: Click "Translate with AI".\
-**Step 2**: Pick the base language, the one the entries are translated from.\
-**Step 3**: Tick the languages that receive the translation.\
-**Step 4**: Click "Translate".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-ai-step-3.png"
-/>
-
-**Overwrite existing translations**\
-When it is off, only the missing translations are generated and the ones already written are left as they are. When
-it is on, every entry is translated again in the languages that were ticked.
-
-Every entry of the list that has content in the base language is translated, not only the ones that are visible or
-selected. When it finishes, the modal reports how many translations were written, how many were skipped and how many
-failed, and the list is refreshed.
-
-### Translate a document
-The same feature is available on the content manager, for collection types and for single types. Open a document in
-the language you want to fill in and the "Translate with AI" button appears in the panel on the right.
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-ai-step-4.png"
-/>
-
-**Step 1**: Click "Translate with AI".\
-**Step 2**: Pick the base language, the one the document is translated from.\
-**Step 3**: Click "Translate".
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/backend-translations-ai-step-5.png"
-/>
-
-The target language is not chosen here: it is always the language that is open in the editor. The base language is
-the only decision, and the document has to exist in it.
-
-The whole document is translated, not only its first level: plain text fields, rich text, blocks, components,
-repeatable components, the components inside dynamic zones and the [Littlebox Slug](/backend/guides/slug) field,
-which is translated as words and turned into a slug again.
-
-Fields that are not localized are left as they are, because they are shared by every language and translating them
-would change the other languages too. Numbers, dates, booleans, enumerations, media, relations, JSON and plain URLs
-are never touched either.
-
-<Warning>
-The translations are written into the form, not into the database. Review them and save the document to keep them.
-Closing the page without saving discards everything.
-</Warning>
-
-<Note>
-Repeatable components and dynamic zones are matched position by position, and only when both languages hold the same
-component in the same place. When the document that is open has a different structure from the base language, the
-fields that find no match are reported in the summary instead of being written to the wrong place. Filling the new
-language in from another one first, with the Strapi locale actions, gives the two documents the same structure.
-</Note>
-
-## API
-To get the data from the frontend, use your preferred HTTP client:
-```bash
-curl -X GET "/api/littlebox-strapi-suite/modules/translations"
-```
-```json
-[
-    {
-        "id": 5,
-        "uid": "About us",
-        "translations": {
-            "en": "About us",
-            "pt": "Sobre nós"
-        }
-    },
-    {
-        "id": 3,
-        "uid": "Book now",
-        "translations": {
-            "en": "Book now",
-            "pt": "Reserve agora"
-        }
-    }
-]
-```
-
-With this data, translations can be used with the front-end technology of your choice.\
-However, if you prefer, you can use our [ready-to-go Next.js frontend](/frontend/introduction) as a base, which already implements these solutions.
-
-<CardGroup cols={2}>
-  <Card
-    title="Frontend"
-    icon="code"
-    href="/frontend/introduction"
-  >
-    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
-  </Card>
-  <Card
-    title="Hosting"
-    icon="code"
-    href="/hosting/plans"
-  >
-    Explore our hosting solutions for staging and production environments.
-  </Card>
-</CardGroup>
-
 # File: backend/guides/custom-fields/overview.mdx
 ---
 title: "Overview"
@@ -1421,6 +291,7 @@ You can arrange custom fields in [tabs](/backend/guides/tabs), just like Strapi'
     Give every document a clean URL built from its title.
   </Card>
 </CardGroup>
+
 
 # File: backend/guides/custom-fields/image.mdx
 ---
@@ -1651,6 +522,7 @@ In gallery mode, the value is a list of images in the order you set in the admin
 The value is a copy taken when you saved the document. If you change a file directly in the Media Library, for
 example its alt text, the field keeps the old value. Edit the alt text in the field instead.
 
+
 # File: backend/guides/custom-fields/slug.mdx
 ---
 title: "Slug"
@@ -1761,6 +633,231 @@ curl -X GET "/api/littlebox-strapi-suite/modules/pages?slug=news/littlebox-suite
 
 The answer includes the full slug of the document and of its translations. Read the [Slug guide](/backend/guides/slug#api)
 for the full answer and the other endpoints.
+
+
+# File: backend/guides/duplicate-content.mdx
+
+---
+title: "Duplicate content"
+description: "Copy all the content of the default language into another language in one action, translated with AI, with the relations pointing at the copies in that language."
+---
+
+When you add a new language to Strapi, every page, every entry and every product has to exist in that language
+too. Doing it by hand means creating each document again, translating it and connecting every relation one by one.
+
+"Duplicate content" does it in one action. It copies all the content of the default language into the language you
+choose, translates the texts with AI and connects the relations to the copies in the new language.
+
+## Before you start
+
+- Add the target language in <i>Settings</i> → <i>Internationalization</i>. The source is always the default
+  language, so you need at least one other language.
+- Turn on internationalization (i18n) for the content types you want to duplicate. Content types without i18n have
+  no language, so the duplication leaves them alone.
+- To translate the texts, turn on "Translate with artificial intelligence" and save an OpenAI API key in the
+  [AI translation settings](/backend/guides/translations#settings). The duplication uses the same key and model.
+  Without them, the content is still copied, but with the original text.
+- Give the "Duplicate content" permission to the roles that should use it (see [Permission](#permission)). Super
+  Admins have it by default.
+
+## Duplicate the content
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: On the "Duplicate content" card, click "Duplicate".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-card.png"
+/>
+
+The card also shows the result and the date of the last run, and the language it went to.
+
+**Step 4**: Choose the options and click "Review".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-options.png"
+/>
+
+**Source language (default)**\
+The default language of Strapi. It can't be changed: the duplication always starts from the default language.
+
+**Target language**\
+The language that receives the copies. You can choose any configured language other than the default one.
+
+**Existing content in the target language**\
+What to do when a document already exists in the target language:
+
+- **Skip**: leaves it as it is, status included. It is still used as the related document for the other copies.
+- **Replace**: turns it into a translated copy of the default language. Every translated field takes the value of
+  the original, including empty ones: a field that is empty in the original is emptied in the target.
+
+Documents that exist only in the target language, with no version in the default language, are never changed.
+
+**Status**\
+Only for content types with Draft & Publish:
+
+- **Follow the original**: a draft stays a draft and a published document is published. When a published document
+  has newer changes in its draft, the copy gets both: the published version and the draft.
+- **Keep everything as a draft**: every copy is saved as a draft only, so you can review it before publishing.
+  With "Replace", only the draft of an existing document is replaced. Its published version stays online until
+  someone publishes the new one.
+
+**Include e-commerce translations**\
+Shows only while the [e-commerce module](/backend/guides/ecommerce/overview) is on. It also duplicates the
+translations of products, variants, categories, collections and tags (name, slug, descriptions and SEO fields),
+and the e-mail templates customized in the default language. "Skip" and "Replace" work the same way for them.
+
+**Step 5**: Check the summary and click "Confirm".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-summary.png"
+/>
+
+The summary lists how many documents each content type has in the default language, and how many e-commerce items
+will be processed. When AI translation is not available, it says so here, before anything starts.
+
+<Note>
+Every text goes through the AI translation. The translations are generated by the OpenAI account that owns the API
+key, and each one is billed to that account.
+</Note>
+
+## Follow the progress
+
+The duplication runs on the server and can take a few minutes. The window shows how many documents are done and
+which one is being processed.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-progress.png"
+/>
+
+You can close the window and keep working. Click "Duplicate" on the card again to come back to the progress. Only
+one duplication runs at a time: while one runs, a new one can't start.
+
+## The report
+
+When the duplication ends, the window shows the report.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-report.png"
+/>
+
+| Line | Meaning |
+|---|---|
+| Duplicated | Documents created in the target language. |
+| Replaced | Documents that already existed in the target language and were replaced. |
+| Skipped | Documents that already existed in the target language and were left as they were. |
+| Not translated | Documents copied with the original text, in full or in part, because the AI translation failed or is not available. |
+| Failed | Documents that couldn't be saved in the target language. |
+
+Click "New duplication" to start another one, for example into another language.
+
+### Failures and notes
+
+A document that fails doesn't stop the duplication: the others carry on. The report lists every failure with its
+content type, its title and the reason, so you can fix the document and run the duplication again.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-report-failures.png"
+/>
+
+In the example above, Strapi refused to save the "Homepage" because its SEO description was longer than the 160
+characters the field allows. Fix the cause in the default language, or create that version by hand, and run the
+duplication again with "Skip" to process only what is missing.
+
+The same list also shows notes, for example a relation left empty because the related document is outside the
+duplication or failed.
+
+### AI errors
+
+When the AI returns errors, the report shows them in an orange box. The texts that couldn't be translated are copied
+with the original text, and those documents count as "Not translated".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-report-ai-errors.png"
+/>
+
+The message comes from OpenAI. In the example above, the account had no credits left. Fix the cause, then run the
+duplication again with "Replace" to translate those documents.
+
+## What is copied
+
+**Content types**\
+Every collection type and single type whose name starts with `api::` and has internationalization turned on.
+Strapi's own content types (such as users, the admin panel and the Media Library) and the plugin's own content
+types are never duplicated.
+
+**Fields**\
+Only the fields that are translated per language. Fields that are not localized are shared by every language, so
+they don't need a copy.
+
+**Translated texts**\
+The same fields that [Translate with AI](/backend/guides/translations#translate-with-ai) translates: text, rich text
+and blocks. URLs and empty values are left as they are.
+
+Every translation respects the size of its field: the maximum length set in the Content-Type Builder, or 255
+characters for a short text field without one. The AI is told the limit and rewrites the text shorter when needed.
+If a translation is still too long, it is asked again once; if it still doesn't fit, that text keeps the original
+and the document counts as "Not translated".
+
+**Components and dynamic zones**\
+Copied with everything inside them.
+
+**Media and the image field**\
+The copies use the same files. Nothing is uploaded again.
+
+**Relations**\
+A relation to a localized content type points at the copy of the related document in the target language. The
+duplication copies the related documents first, so the relation always has something to point at. When two
+documents point at each other, it creates one of them without that relation, copies the other one, then comes back
+and sets the missing relation.
+
+Relations to content types that are not localized are copied as they are.
+
+**Slug and page attributes**\
+The [slug](/backend/guides/custom-fields/slug) is translated and cleaned with the slug rules. If it is already in
+use, the slug module adds a number at the end to keep it unique. The parent page points at the parent's copy in the
+target language. The template, priority and change frequency are copied as they are.
+
+**Not copied**\
+Menus, parameters and the plugin's Translations module are not part of the duplication.
+
+<Tip>
+If the duplication stops halfway, for example because the server restarted, the report shows "Interrupted". Run it
+again with "Skip": it continues with the documents that are still missing.
+</Tip>
+
+## Permission
+
+The feature has its own permission, so you can choose which roles can duplicate content.
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to <i>Settings</i> → <i>Roles</i> and open the role.\
+**Step 3**: Go to the <i>Plugins</i> tab and open "Littlebox strapi suite".\
+**Step 4**: Under "Duplicate", check "Duplicate content".\
+**Step 5**: Click "Save".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-duplicate-permission.png"
+/>
+
+Users without the permission don't see the "Duplicate content" card. The duplication saves the documents on behalf of
+the user who started it, and it doesn't check that user's Content Manager permissions for each content type.
+
+## Good to know
+
+- Run only one Strapi server while a duplication runs. A second server starting up marks the running duplication as
+  "Interrupted".
+- Strapi keeps the report of the last 20 duplications.
+- A duplication can't be undone. Before the first run on a live site, take a backup of the database.
+
 
 # File: backend/guides/ecommerce/overview.mdx
 
@@ -1897,6 +994,7 @@ Your storefront server uses the storefront API to list products, categories and 
 checkout, start Stripe payments, and handle the customer accounts. Every request carries the token from the
 [API](/backend/guides/ecommerce/settings#api) tab and a checkout session, and the browser never calls the API directly. See the
 [frontend guide](/frontend/guides/ecommerce/overview) to connect your storefront.
+
 
 # File: backend/guides/ecommerce/settings.mdx
 
@@ -2283,6 +1381,7 @@ The table shows the last 50 runs, with the start date, the job, the status, the 
 "Running", "Success", "Failed", "Timed out" (a run stops after 10 minutes) or "Interrupted" (Strapi stopped during the
 run). Click "Refresh" to update it.
 
+
 # File: backend/guides/ecommerce/catalog.mdx
 
 ---
@@ -2429,6 +1528,7 @@ Tags are free labels, for example "summer" or "gift idea". Automated collections
 products. Go to "Tags" to see each tag and its number of products. Click "Add tag" to create one,
 "Edit" to rename it, or "Delete" to remove it from its products (the products are kept).
 
+
 # File: backend/guides/ecommerce/customers.mdx
 
 ---
@@ -2514,6 +1614,7 @@ one of:
 - **System**: the module itself.
 
 The log shows 50 events per page. Search by value, IP, device or name, and filter by "Event type".
+
 
 # File: backend/guides/ecommerce/orders.mdx
 
@@ -2771,6 +1872,7 @@ archived order can no longer be changed, and invoices can no longer be issued fr
 Cancels an open order. Its stock is put back and store credit used on it returns to the voucher. No money is refunded
 automatically: refund any payment separately. The customer receives the "Order cancellation" e-mail.
 
+
 # File: backend/guides/ecommerce/promotions.mdx
 
 ---
@@ -2868,6 +1970,7 @@ always applies, even when the promotion has no conditions.
 Click "Deactivate" to stop applying a promotion. You can only delete a promotion that no order used, so the orders keep
 their history.
 
+
 # File: backend/guides/ecommerce/emails.mdx
 
 ---
@@ -2884,6 +1987,921 @@ A few rules apply:
 - Shipment e-mails are skipped when the order is no longer open.
 - Invoice and credit note e-mails carry the PDF and are only sent for issued documents.
 - A Stripe refund marked as failed by an admin does not e-mail the customer.
+
+
+# File: backend/guides/menus.mdx
+
+---
+title: 'Menus'
+description: 'Learn how to create dynamic menus and connect them to the frontend using the API'
+---
+
+Menus is a module that lets you manage navigation menus through an intuitive drag-and-drop interface.
+It also provides a simple API for easy integration with the frontend.
+
+You can build the frontend however you like, but our [ready-to-use Next.js Frontend](/frontend/introduction) makes integration easier by handling repetitive tasks for you.
+
+## How to create a menu?
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Menu".\
+**Step 4**: Click "Create new entry".\
+**Step 5**: Set a title and a UID. The UID is used to fetch menu data through the [API](/backend/guides/menus#api).
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-menu-step-1.png"
+/>
+**Step 6**: Add new items to the menu.\
+**Step 7**: Click the `::` icon to drag and reorder the items.\
+**Step 8**: To create nested items, click the `+` icon on an existing item.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-menu-step-3.png"
+/>
+
+**Step 9**: Click the `edit` icon to view or edit the link properties. You can either set a custom URL or link to existing content using a defined [slug](/backend/guides/slug). This is useful because if the content slug changes, the menu updates automatically. You can also define the link target:
+- `_blank` Opens the linked document in a new window or tab.
+- `_self`	Opens the linked document in the same frame as it was clicked.
+- `_parent`	Opens the linked document in the parent frame.
+- `_top` Opens the linked document in the full body of the window.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-menu-step-2.png"
+/>
+
+**Step 10**: Each menu item includes metadata. You can use this metadata to build more dynamic and visually rich menus on the frontend, making it easier to manage everything in one place.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-menu-step-4.png"
+/>
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-menu-step-5.png"
+/>
+
+## API
+
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/menus?locale=<LOCALE>"
+```
+```json
+[
+    {
+        "id": 1,
+        "documentId": "rvycb4q234yqz47g1v69mzkm",
+        "title": "Header",
+        "uid": "header",
+        "locale": "en",
+        "createdAt": "2025-04-13T19:43:24.092Z",
+        "updatedAt": "2025-04-13T19:48:35.207Z",
+        "publishedAt": "2025-04-13T19:43:24.092Z",
+        "children": [
+            {
+                "id": 1,
+                "documentId": "k6phd1g4cf7ysqw527ok78d5",
+                "menuId": "rvycb4q234yqz47g1v69mzkm",
+                "parentId": null,
+                "title": "Experiences",
+                "url": "experiences",
+                "target": "_self",
+                "order": 1,
+                "metadata": {},
+                "createdAt": "2025-04-13T19:48:35.216Z",
+                "updatedAt": "2025-04-13T19:48:35.216Z",
+                "publishedAt": "2025-04-13T19:48:35.216Z",
+                "children": [
+                    {
+                        "id": 2,
+                        "documentId": "leb5vbdlthaw9uvbfo8njwsv",
+                        "menuId": "rvycb4q234yqz47g1v69mzkm",
+                        "parentId": "1",
+                        "title": "Dolphin Watching",
+                        "url": "experiences/dolphin-watching",
+                        "target": "_blank",
+                        "order": 1,
+                        "metadata": {},
+                        "createdAt": "2025-04-13T19:48:35.224Z",
+                        "updatedAt": "2025-04-13T19:48:35.224Z",
+                        "publishedAt": "2025-04-13T19:48:35.225Z",
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": 3,
+                "documentId": "zakerhh8fx912il34lxkj04f",
+                "menuId": "rvycb4q234yqz47g1v69mzkm",
+                "parentId": null,
+                "title": "Transfer",
+                "url": "transfer",
+                "target": "_self",
+                "order": 2,
+                "metadata": {},
+                "createdAt": "2025-04-13T19:48:35.234Z",
+                "updatedAt": "2025-04-13T19:48:35.234Z",
+                "publishedAt": "2025-04-13T19:48:35.234Z",
+                "children": []
+            }
+        ]
+    }
+]
+```
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/page-attributes.mdx
+
+---
+title: 'Page Attributes'
+description: 'Learn how to use a page`s attributes'
+---
+
+Any document can be treated as a page once a slug is assigned.
+This makes it possible to define properties that support frontend integration, such as setting a parent document and 
+inheriting its [slug](/backend/guides/slug) to create a hierarchical URL.
+
+## Parent
+It’s useful when defining a page hierarchy, where the child automatically inherits the parent’s slug. This creates a clean, SEO-friendly URL.
+
+For example, in an application with a news listing page at `/news`, clicking on a news item opens a detail page with a URL based on the parent page.
+In this case, the URL combines the parent slug `/news` with the news title, such as "Littlebox Suite helped me build websites faster", resulting in a final URL like `/news/littlebox-suite-helped-me-build-websites-faster`.
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Content-Type Builder</i>.\
+**Step 3**: Create a new single type called `news`.\
+**Step 4**: Add the [slug](/backend/guides/slug) custom field and title field.\
+**Step 5**: Create a new collection type called `news`.\
+**Step 6**: Add the custom [slug](/backend/guides/slug) field and title field.\
+**Step 7**: Go to the <i>Content Manager</i>.\
+**Step 8**: Create a new entry in the single type with the title "News".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-page-attributes-step-1.png"
+/>
+
+**Step 9**: Create a new entry in the collection type with the title "Littlebox Suite helped me build websites faster".\
+**Step 10**: In the left panel, under the Page Attributes section, set the parent to News.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-page-attributes-step-2.png"
+/>
+
+The document automatically inherits the parent’s slug and updates it whenever the parent’s slug changes.
+This hierarchy can extend to three, four, or as many levels as needed. Simply select a parent for each document, as long as that parent also has its own parent.
+
+## Template
+This is useful when used with our [Next.js frontend](/frontend/introduction).\
+This feature injects the document content directly into the template, making integration easier.
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Template".\
+**Step 4**: Click "Create new entry".\
+**Step 5**: Set a name and a UID. The UUID is used to locate the `.jsx` or `.tsx` file where the data will be injected.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-page-attributes-step-3.png"
+/>
+
+**Step 6**: Go to the <i>Content Manager</i>.\
+**Step 7**: Create a new collection or a single type. Check the [requirements](/backend/installation#add-required-fields) before creating a new document.\
+**Step 8**: Select the template created in `step 5` and save it.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-page-attributes-step-4.png"
+/>
+
+For more information on how to retrieve data in the template, read the [template documentation](/frontend/guides/templates) in the frontend section.
+
+## Priority and change frequency
+In SEO, especially in XML sitemaps, the tags priority and changefreq (change frequency) are used to inform search engines about the relative importance of each page and how often the content is likely to change.
+Although these tags don't guarantee that Google or other search engines will follow the suggestions exactly, they still provide helpful guidance.
+
+For more information, read the [sitemap documentation](/frontend/guides/seo#sitemap) in the frontend section.
+
+## API
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/pages?slug=<SLUG>&properties=attributes"
+```
+```json
+{
+    "document": {
+        "id": 26,
+        "documentId": "i111r5p3pa73r6tm71b7lh86",
+        "title": "Littlebox Suite helped me build websites faster",
+        "slug": "news/littlebox-suite-helped-me-build-websites-faster",
+        "createdAt": "2025-04-13T21:32:18.148Z",
+        "updatedAt": "2025-04-13T21:50:12.142Z",
+        "publishedAt": "2025-04-13T21:50:12.161Z",
+        "locale": "en",
+        "localizations": [
+            {
+                "id": 27,
+                "documentId": "i111r5p3pa73r6tm71b7lh86",
+                "title": "Littlebox Suite ajudou-me a construir sites mais rápido",
+                "slug": "pt/noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
+                "createdAt": "2025-04-13T21:37:55.693Z",
+                "updatedAt": "2025-04-13T22:05:35.160Z",
+                "publishedAt": "2025-04-13T22:05:35.185Z",
+                "locale": "pt"
+            }
+        ]
+    },
+    "attributes": {
+        "template": "default",
+        "priority": "0.5",
+        "frequency": "never",
+        "parent": {
+            "id": "wnzxub0s3ghckznjdkshgcw7",
+            "model": "api::page.page"
+        }
+    }
+}
+```
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/parameters.mdx
+
+---
+title: 'Parameters'
+description: 'Learn how to create parameters and connect them to the frontend using the API'
+---
+
+Parameters are used to control behavior without changing the source code.
+They store important information that the system need at runtime across different environments.
+
+## How to create a parameter?
+
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Parameter".\
+**Step 4**: Click "Create new entry".\
+**Step 5**: Set the value, the UID, and whether the parameter is `private` (available only to the backend and other plugins) or `public` (also available to the frontend).
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-parameters-step-1.png"
+/>
+
+## API
+
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/parameters"
+```
+```json
+[
+    {
+        "uid": "recaptcha-public-key",
+        "value": "iuyTYYT7ybknokdiuYTtdjapodu"
+    }
+]
+```
+
+This request will only return public parameters. To get the private parameters from the Strapi backend (e.g. for use in other plugins), use the `@strapi/strapi/admin` library:
+
+```javascript
+import { getFetchClient } from '@strapi/strapi/admin';
+const { get } = getFetchClient();
+const data = await get('/littlebox-strapi-suite/admin/parameters');
+```
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/sitemap.mdx
+
+---
+title: 'Sitemap'
+description: 'Learn how to create parameters and connect them to the frontend using the API'
+---
+
+The sitemap helps search engines (like Google) understand the structure of your site.
+It lists all important pages, making indexing easier and improving visibility in search results.
+
+## API
+
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/pages?properties=attributes"
+```
+```json
+[
+    {
+        "id": 69,
+        "documentId": "un6hqh6smm657hwf0n06xm72",
+        "slug": "noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
+        "locale": "pt",
+        "updatedAt": "2025-04-14T22:19:21.283Z",
+        "attributes": {
+            "template": "default",
+            "priority": "0.5",
+            "frequency": "weekly"
+        },
+        "localizations": [
+            {
+                "id": 74,
+                "documentId": "un6hqh6smm657hwf0n06xm72",
+                "slug": "en/news/littlebox-suite-helped-me-build-websites-faster",
+                "locale": "en",
+                "updatedAt": "2025-04-14T23:45:50.237Z",
+                "attributes": {
+                    "template": "default",
+                    "priority": "0.5",
+                    "frequency": "weekly"
+                }
+            },
+            {
+                "id": 76,
+                "documentId": "un6hqh6smm657hwf0n06xm72",
+                "slug": "fr/actualites/littlebox-suite-m-a-aide-a-creer-des-sites-web-plus-rapidement",
+                "locale": "fr",
+                "updatedAt": "2025-04-15T10:49:51.275Z",
+                "attributes": {
+                    "template": "default",
+                    "priority": "0.5",
+                    "frequency": "weekly"
+                }
+            }
+        ]
+    }
+]
+```
+
+With this data, it's possible to build the sitemap using the frontend technology of your choice.\
+However, if you prefer, you can use our [ready-to-go Next.js frontend](/frontend/introduction) as a base, which already implements these solutions.
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/slug.mdx
+
+---
+title: 'Slug'
+description: 'Learn how to create slugs and connect them to the frontend using the API'
+---
+
+The slug is a URL that clearly and user-friendly identifies the content of a page.
+It’s important because it improves user experience, makes links easier to share, and helps with SEO by allowing search engines to understand what the page is about.
+
+
+## Settings
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Slug".\
+**Step 4**: Click "Settings".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-8.png"
+/>
+
+**Show language slug**\
+Defines whether the default language appears in the URL.
+For example, if the default language is `en` and the parameter is set to `false`, the URL will be `domain.com/news`.
+If the parameter is set to `true`, the URL will be `domain.com/en/news`.
+
+**Home page**\
+Defines which document is used as the home page.
+The content of this document is injected into the template defined within it.
+Read more about [templates](/backend/guides/page-attributes#template). In the list of slugs, the document set as the homepage will display an identification tag.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-9.png"/>
+
+**Home page slug strategy**\
+Defines which strategy to use for the homepage slug. The following strategies are available:
+- `Language` Every document has a slug. When a document is set as the homepage, the system ignores the slug defined 
+for that document and uses the language slug instead. For example, if the document with the slug `/news` is set as the homepage, 
+the system does not add the slug for the default language, so accessing the root domain `domain.com` will open it. 
+For other languages, the system adds the language slug, such as `domain.com/pt`, which opens the "news" document 
+as the homepage in Portuguese.
+- `Content` The system uses the slug set in the document assigned as the homepage.
+
+## How to create a slug?
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Content-Type Builder</i>.\
+**Step 3**: Select the collection or single type that will be exposed to the frontend through the API.\
+**Step 4**: Click "Add another field to this component".\
+**Step 5**: Go to the <i>Custom</i> tab.\
+**Step 6**: Select the "Littlebox Slug" field.\
+**Step 7**: Fill in the following settings:
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-1.png"
+/>
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-2.png"
+/>
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-3.png"
+/>
+
+**Step 8**: Click "Add another field to this component" again.\
+**Step 9**: Select the "Text" field.\
+**Step 10**: Fill in the following settings:
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-4.png"
+/>
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-5.png"
+/>
+
+The document now includes a slug field.
+The slug can be attached to the title field, so it updates automatically when the title changes. To do this, click the icon next to the `Edit` button.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-6.png"
+/>
+When the `Edit` button is clicked and changes are saved, the slug is detached from the title, and the two fields become independent.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/slug-add-component-step-7.png?v2"
+/>
+
+## API
+### Get data for pages
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/pages?slug=<SLUG>"
+```
+```json
+{
+    "document": {
+        "id": 26,
+        "documentId": "i111r5p3pa73r6tm71b7lh86",
+        "title": "Littlebox Suite helped me build websites faster",
+        "slug": "news/littlebox-suite-helped-me-build-websites-faster",
+        "createdAt": "2025-04-13T21:32:18.148Z",
+        "updatedAt": "2025-04-13T21:50:12.142Z",
+        "publishedAt": "2025-04-13T21:50:12.161Z",
+        "locale": "en",
+        "localizations": [
+            {
+                "id": 27,
+                "documentId": "i111r5p3pa73r6tm71b7lh86",
+                "title": "Littlebox Suite ajudou-me a construir sites mais rápido",
+                "slug": "pt/noticias/littlebox-suite-ajudou-me-a-construir-sites-mais-rapido",
+                "createdAt": "2025-04-13T21:37:55.693Z",
+                "updatedAt": "2025-04-13T22:05:35.160Z",
+                "publishedAt": "2025-04-13T22:05:35.185Z",
+                "locale": "pt"
+            }
+        ]
+    }
+}
+```
+<Tip>
+  The default language won't show up in the URL slug if the `SHOW LANGUAGE SLUG` setting is turned off in the slug module settings.
+</Tip>
+
+### Get data for homepage
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/pages/home?properties=attributes"
+```
+```json
+{
+    "document": {
+        "id": 53,
+        "documentId": "un6hqh6smm657hwf0n06xm72",
+        "title": "Home PT",
+        "slug": "",
+        "createdAt": "2025-04-14T19:38:34.673Z",
+        "updatedAt": "2025-04-14T22:19:21.242Z",
+        "publishedAt": "2025-04-14T22:19:21.270Z",
+        "locale": "pt",
+        "localizations": [
+            {
+                "id": 59,
+                "documentId": "un6hqh6smm657hwf0n06xm72",
+                "title": "Home EN",
+                "slug": "en",
+                "createdAt": "2025-04-14T22:19:29.371Z",
+                "updatedAt": "2025-04-14T23:45:50.177Z",
+                "publishedAt": "2025-04-14T23:45:50.210Z",
+                "locale": "en"
+            },
+            {
+                "id": 61,
+                "documentId": "un6hqh6smm657hwf0n06xm72",
+                "title": "Home EU",
+                "slug": "en-eu",
+                "createdAt": "2025-04-15T10:49:50.490Z",
+                "updatedAt": "2025-04-15T10:49:51.244Z",
+                "publishedAt": "2025-04-15T10:49:51.263Z",
+                "locale": "en-EU"
+            }
+        ]
+    },
+    "attributes": {
+        "template": "default",
+        "priority": "0.5",
+        "frequency": "weekly"
+    }
+}
+```
+<Tip>
+  To return the page content, add the value "content": `properties=attributes,content`
+</Tip>
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/tabs.mdx
+
+---
+title: 'Tabs'
+description: 'Learn how to organize the fields of a content type in tabs and how they are returned by the API'
+---
+
+Content types with many fields quickly turn into a long form that is hard to fill in. Tabs group the fields of a
+collection type or a single type, so the editor shows one group at a time. The same groups are kept in the API: the
+fields of each tab are returned inside a property named after the tab, which makes the response easier to consume on
+the frontend.
+
+## How to create tabs?
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Content-Type Builder</i>.\
+**Step 3**: Select the collection type or single type, for example `Pages`, and click "Edit".\
+**Step 4**: Open "Advanced settings".\
+**Step 5**: Under "Tabs", click "Add tab" and give it a name. Repeat for every tab you need.\
+**Step 6**: Click "Finish".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-step-1.png"
+/>
+
+Tabs can be renamed at any time, reordered by dragging the handle on the left of each row, and removed with the trash
+icon. The order of the list is the order in which the tabs appear in the editor.
+
+<Note>
+Every tab needs a name, and two tabs cannot share the same API key (see [API](#api)). The form shows an error until
+this is fixed.
+</Note>
+
+## How to add fields to a tab?
+**Step 1**: Click "Add another field", or the edit icon of an existing field.\
+**Step 2**: Open "Advanced settings".\
+**Step 3**: In "Tab", pick the tab where the field is shown.\
+**Step 4**: Click "Finish".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-step-2.png"
+/>
+
+**Step 5**: Click "Save" to apply the changes to the content type.
+
+The field list shows the tab of each field next to its name.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-step-3.png"
+/>
+
+Any field can be placed in a tab: text, rich text, numbers, dates, media, relations, components, dynamic zones and
+custom fields. Fields left with "None (always visible)" are not part of any tab.
+
+<Note>
+When a tab is removed, the fields that were in it are not deleted. They simply stop belonging to a tab and become
+always visible.
+</Note>
+
+## Editing content
+In the <i>Content Manager</i>, the fields without a tab are shown first, followed by a bar with the tabs and the
+fields of the active tab.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-step-4.png"
+/>
+
+Switching tabs keeps the changes that were not saved yet, so a document can be filled in across several tabs and saved
+once. The active tab is kept in the URL, as `#ltbTab=content`, which means a link to the document can open it directly
+on a given tab.
+
+## API
+The fields of each tab are returned inside a property named after the tab. The name is turned into a key: it is
+converted to lowercase, accents are removed, spaces become `_` and any other special character is dropped. For
+example, `Hero` becomes `hero` and `Loja - Vitrine` becomes `loja_vitrine`.
+
+```bash
+curl -X GET "/api/pages/k5m5omxnuhvkt4b2qha0ljp4"
+```
+```json
+{
+    "data": {
+        "id": 1,
+        "documentId": "k5m5omxnuhvkt4b2qha0ljp4",
+        "title": "Homepage",
+        "hero": {
+            "heroTitle": "Build websites faster"
+        },
+        "content": {
+            "body": [
+                {
+                    "type": "paragraph",
+                    "children": [{ "type": "text", "text": "Lorem ipsum dolor sit amet." }]
+                }
+            ]
+        }
+    }
+}
+```
+
+The grouping applies to the `find` and `findOne` requests of the REST API and to the routes of the
+[slug](/backend/guides/slug) module, such as `/api/littlebox-strapi-suite/modules/pages/home` and
+`/api/littlebox-strapi-suite/modules/pages?slug=...`.
+
+<Warning>
+Renaming a tab changes its key in the API. Update the frontend whenever a tab is renamed.
+</Warning>
+
+<Note>
+- Only the root level of the response is grouped. `filters`, `sort`, `fields` and `populate` keep using the original
+field names, for example `populate[0]=body`, not `content.body`.
+- A tab whose key matches the name of a field, such as `title`, or a reserved key, such as `id`, `documentId` or
+`locale`, is not grouped and a warning is written to the server log. In the field settings, these tabs are marked as
+conflicting and cannot be picked.
+- Writes through the REST API and GraphQL are not affected: fields are always sent with their original names.
+</Note>
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
+
+# File: backend/guides/translations.mdx
+
+---
+title: 'Translations'
+description: 'Learn how to create translations, translate them with AI and connect them to the frontend using the API'
+---
+
+The translations module adapts the content of a website or app to different languages, making it easier for users 
+from various regions to access. Strapi already provides built-in solutions for document internationalization. However, 
+this module is useful for standalone translations that do not belong to any document context.
+
+## How to create translations?
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Translation".\
+**Step 4**: Click "Create new entry".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-step-1.png"
+/>
+<Note>
+Use simple text as the UID for short content, or use an ID for longer or more complex text. In the example above, the text itself serves as the UID because it is simple. However, if it is necessary to include, for example, HTML, use an alias as the UID.
+</Note>
+
+## Translate with AI
+The module can write the translations for you, using the OpenAI API. It works in two places: on the module list,
+where it translates the entries of the module itself, and on the content manager, where it translates a whole document.
+
+The prompt is written to produce copy that reads as if a native speaker had written it, not a literal
+translation. It replaces idioms and figures of speech with the expression a native speaker would actually use in the
+same situation, keeps the register and the length of the original, never uses hyphens or dashes to join ideas, and
+leaves placeholders such as `{name}` or `%s`, HTML tags, URLs, email addresses, numbers and brand names untouched.
+
+<Note>
+The translations are generated by the OpenAI account that owns the API key, and each one is billed to that account.
+</Note>
+
+### Settings
+**Step 1**: Access the Strapi admin panel.\
+**Step 2**: Go to the <i>Littlebox Strapi Suite</i>.\
+**Step 3**: Select "Translation".\
+**Step 4**: Click "Settings".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-ai-step-2.png"
+/>
+
+**Translate with artificial intelligence**\
+Turns the feature on. While it is off, nothing changes in the admin panel and no request is ever sent to OpenAI.
+
+**OpenAI API key**\
+The key used to generate the translations. It is stored on the server and is never sent back to the browser: the
+field shows it masked, as `sk-********a1B2`, and leaving the field empty keeps the key that is already stored. To
+replace it, type the new key and save.
+
+**OpenAI model**\
+The model used to generate the translations. It defaults to `gpt-4o`. Any model served by the OpenAI chat
+completions API can be used here.
+
+<Tip>
+A key restricted to the `Chat completions` capability, with the `Write` permission, is enough. Every other capability
+can be left as `None`.
+</Tip>
+
+### Translate the entries of the module
+Once the feature is enabled, a "Translate with AI" button appears next to "Create new entry".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-ai-step-1.png"
+/>
+
+**Step 1**: Click "Translate with AI".\
+**Step 2**: Pick the base language, the one the entries are translated from.\
+**Step 3**: Tick the languages that receive the translation.\
+**Step 4**: Click "Translate".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-ai-step-3.png"
+/>
+
+**Overwrite existing translations**\
+When it is off, only the missing translations are generated and the ones already written are left as they are. When
+it is on, every entry is translated again in the languages that were ticked.
+
+Every entry of the list that has content in the base language is translated, not only the ones that are visible or
+selected. When it finishes, the modal reports how many translations were written, how many were skipped and how many
+failed, and the list is refreshed.
+
+### Translate a document
+The same feature is available on the content manager, for collection types and for single types. Open a document in
+the language you want to fill in and the "Translate with AI" button appears in the panel on the right.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-ai-step-4.png"
+/>
+
+**Step 1**: Click "Translate with AI".\
+**Step 2**: Pick the base language, the one the document is translated from.\
+**Step 3**: Click "Translate".
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-translations-ai-step-5.png"
+/>
+
+The target language is not chosen here: it is always the language that is open in the editor. The base language is
+the only decision, and the document has to exist in it.
+
+The whole document is translated, not only its first level: plain text fields, rich text, blocks, components,
+repeatable components, the components inside dynamic zones and the [Littlebox Slug](/backend/guides/slug) field,
+which is translated as words and turned into a slug again.
+
+Fields that are not localized are left as they are, because they are shared by every language and translating them
+would change the other languages too. Numbers, dates, booleans, enumerations, media, relations, JSON and plain URLs
+are never touched either.
+
+<Warning>
+The translations are written into the form, not into the database. Review them and save the document to keep them.
+Closing the page without saving discards everything.
+</Warning>
+
+<Note>
+Repeatable components and dynamic zones are matched position by position, and only when both languages hold the same
+component in the same place. When the document that is open has a different structure from the base language, the
+fields that find no match are reported in the summary instead of being written to the wrong place. Filling the new
+language in from another one first, with the Strapi locale actions, gives the two documents the same structure.
+</Note>
+
+## API
+To get the data from the frontend, use your preferred HTTP client:
+```bash
+curl -X GET "/api/littlebox-strapi-suite/modules/translations"
+```
+```json
+[
+    {
+        "id": 5,
+        "uid": "About us",
+        "translations": {
+            "en": "About us",
+            "pt": "Sobre nós"
+        }
+    },
+    {
+        "id": 3,
+        "uid": "Book now",
+        "translations": {
+            "en": "Book now",
+            "pt": "Reserve agora"
+        }
+    }
+]
+```
+
+With this data, translations can be used with the front-end technology of your choice.\
+However, if you prefer, you can use our [ready-to-go Next.js frontend](/frontend/introduction) as a base, which already implements these solutions.
+
+<CardGroup cols={2}>
+  <Card
+    title="Frontend"
+    icon="code"
+    href="/frontend/introduction"
+  >
+    Learn how our frontend streamlines integration with Strapi by automating repetitive tasks.
+  </Card>
+  <Card
+    title="Hosting"
+    icon="code"
+    href="/hosting/plans"
+  >
+    Explore our hosting solutions for staging and production environments.
+  </Card>
+</CardGroup>
+
 
 # File: frontend/introduction.mdx
 
@@ -2916,6 +2934,7 @@ Use the frontend together with the Littlebox Strapi Suite Plugin. Visit the [Wha
     Explore our hosting solutions for staging and production environments.
   </Card>
 </CardGroup>
+
 
 # File: frontend/installation.mdx
 
@@ -3053,137 +3072,6 @@ npm install
     Explore our hosting solutions for staging and production environments.
   </Card>
 </CardGroup>
-
-
-# File: frontend/guides/essentials.mdx
-
----
-title: "Essentials"
-description: "Understand the core structure and essential files of the frontend framework."
----
-
-This guide covers the essential files and directories of the frontend framework. It explains the purpose of each component and differentiates between the framework core and your project-specific implementations.
-
-## Core Directory
-
-The `app/core` folder is the heart of the framework. You generally do not need to touch these files unless you are modifying the framework itself.
-
-### `types.ts`
-
-Located in `app/core/types.ts`, this file handles all the TypeScript interfaces that map to the Strapi data models. It defines the structure for Pages, Menus, and other core data types used throughout the application.
-
-### `components`
-
-The `app/core/components` directory contains the base React components that drive the application, such as the Base Layout, Base Template, and JSON-LD components. These ensure consistent rendering and SEO structure across your site.
-
-### `contexts`
-
-The `app/core/contexts` directory provides the React Contexts that manage global state. This includes:
-
-- **Locale**: Manages the current language and routing.
-- **Menu**: Handles the navigation data fetched from Strapi.
-- **Parameters**: Stores global configuration settings.
-
-### `lib`
-
-The `app/core/lib` folder contains utility functions, most notably the `metaDataGenerator`, which standardizes how SEO metadata is constructed from Strapi data.
-
-## Root Application Files
-
-These files sit at the root of the `app` directory and serve as the entry points for your application.
-
-### `layout.tsx`
-
-This is your root layout file. It wraps your entire application with necessary providers (Locale, Menu, Parameters, NextIntl) and handles font loading (`Inter` and `Ovtreasure`).
-**Note**: While this is a framework file, you modify it to add custom providers, change fonts, or update favicons.
-
-### `page.tsx`
-
-This file acts as the main entry point for the homepage. It fetches the initial data and dynamically determines which template to render based on the `model` attribute from Strapi. It also executes the `content.ts` injection strategy if one exists for the active template.
-
-### `global.scss`
-
-Located at `app/globals.scss`, this file holds the global styles. It is part of the framework structure, but you use it to import your project's custom SCSS or define global CSS rules.
-
-### `not-found.tsx`
-
-This file handles 404 errors. The framework provides the structure, but you implement the specific UI (images, text, layout) to match your project's design.
-
-### SEO Files
-
-- **`robots.ts`**: Automatically generates the `robots.txt` file based on environment variables.
-- **`sitemap.ts`**: Automatically generates the `sitemap.xml` by fetching all valid pages from Strapi and mapping their localized URLs.
-
-## Dynamic Routing
-
-The framework handles routing dynamically through the `app/(pages)` directory.
-
-### `[...slug]/page.tsx`
-
-Located in `app/(pages)/[...slug]/page.tsx`, this file catches all routes that are not the homepage.
-
-- **Functionality**: It uses the URL slug to fetch the corresponding page data from Strapi and renders the appropriate template.
-- **Customization**: Although this is a framework file, it serves as a key integration point. You can modify it to add global components that should appear on all inner pages, such as specific headers, floating action buttons, or other layout elements that are independent of the chosen template.
-
-## Templates System
-
-The framework uses a dynamic template system located in `app/templates`.
-
-### Default Template
-
-The `app/templates/default` folder is the only template included with the framework core.
-
-- **`index.tsx`**: The main component that iterates over the blocks defined in Strapi and renders the corresponding React components.
-
-### Content Injection (`content.ts`)
-
-You can inject custom data into a template using a `content.ts` file. This file usually resides in your template folder (e.g., `app/templates/default/content.ts`). Check the [Templates](/frontend/guides/templates) section for a better understanding of how `content.ts` works.
-
-The `content.ts` export allows you to:
-
-1.  **Modify the Page Object**: You can use this function to modify the page object and inject custom data. For example, or you can add a custom property to the page object, or change the existing ones, etc.
-2.  **Fetch External Data**: It's possible to use this function to fetch data from external sources and inject it into the page object.
-
-Example usage in `content.ts`:
-
-```typescript
-import { Page } from "@/app/core/types";
-
-export default async function (page: Page): Promise<void> {
-  // Inject custom property into the page object
-  page.document.custom = "custom property value";
-
-  // Fetch external data and inject it
-  const response = await fetch("https://api.example.com/data");
-  const data = await response.json();
-  page.document.externalData = data;
-}
-```
-
-## Internationalization
-
-### `middleware.ts`
-
-This file connects your Next.js application to the Strapi backend to validate locales. It checks the URL path, verifies if the requested locale exists in Strapi, and manages the routing and cookie setting for internationalization.
-
-### `i18n` Folder
-
-The `i18n` directory configures the `next-intl` library. It handles the request scope and fetches the translation strings directly from Strapi.
-
-**What are "Translations"?**
-
-These translations are standalone strings that do not belong to any specific document (page) context. They are typically used for static UI elements like buttons ("Book now"), labels ("About us"), or error messages. By fetching them from the backend, you ensure these strings can be managed via the CMS without requiring code deployments for text changes.
-
-For more details on how these are managed in the backend, refer to the [Translations](/backend/guides/translations) guide.
-
-## Project vs. Framework
-
-While the folder structure is provided by the framework, the contents of the following directories are usually 100% your project's implementation:
-
-- **`app/api`**: Create your custom API endpoints.
-- **`app/components`**: Build your project-specific UI components.
-- **`app/context`**: Create custom React contexts for your application's specific needs.
-- **`app/assets`**: Store your static assets (images, fonts, etc.).
 
 
 # File: frontend/guides/attributes.mdx
@@ -3334,680 +3222,6 @@ export async function generateStaticParams() {
 
 - **Pre-rendering**: The build process generates static files for all known pages.
 - **On-Demand Generation**: The framework is configured (`dynamicParams = true`) to generate new pages on the first request if they were not created at build time, ensuring that new content is always accessible.
-
-
-# File: frontend/guides/internationalization.mdx
-
----
-title: "Internationalization"
-description: "Learn how the framework handles multi-language support and connects with Strapi."
----
-
-## Overview
-
-The framework provides out-of-the-box internationalization (i18n) support, fully integrated with Strapi. It relies on `next-intl` to handle server-side translations and routing, ensuring that your application is accessible in multiple languages with minimal configuration.
-
-## How It Works
-
-The i18n system operates through two main server-side components that communicate directly with your Strapi backend.
-
-### Middleware configuration
-
-The `src/middleware.ts` file acts as the entry point for every request. Its primary role is to determine the user's locale based on the URL path.
-
-1.  **Fetching Locales**: It dynamically fetches the list of available locales from Strapi (`/api/littlebox-strapi-suite/modules/locales`).
-2.  **Routing**: It checks if the current path starts with a valid locale (e.g., `/en/about`).
-3.  **Cookie Management**: If a locale is detected, it proceeds; otherwise, it assigns the default locale and sets the `NEXT_LOCALE` cookie.
-
-```typescript src/middleware.ts
-const data = await fetch(
-  `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/modules/locales`,
-  // ... authentication headers
-).then((res) => res.json());
-
-// Determines the locale from the path or falls back to default
-const path = req.nextUrl.pathname.split("/");
-const pathLocale = data.locales.find((locale) => locale === path[1]);
-const locale = pathLocale || data.default;
-```
-
-### Cookie Synchronization
-
-The `NEXT_LOCALE` cookie serves as the source of truth for the user's preferred language across the session. The framework ensures your application stays in sync with this cookie through the `BaseLayout` component (`src/app/core/components/base-layout.tsx`).
-
-This component actively monitors the `NEXT_LOCALE` cookie. If it detects a change in the cookie's value (for example, after a redirection or a manual set), it automatically triggers a `router.refresh()`. This action ensures that the server-side components re-render with the correct locale data without requiring a full page reload, maintaining a smooth user experience.
-
-### Loading Translations
-
-The `src/i18n/request.ts` file is responsible for populating the translation messages for the determined locale.
-
-It automatically fetches translations from Strapi (`/api/littlebox-strapi-suite/modules/translations`), specifically requesting data for the active language. The system then maps these translations by their unique identifier (`uid`), enabling you to reference them easily in your components.
-
-## Displaying Translations
-
-Once translations are loaded, you can display them in your components using the `useTranslations` hook from `next-intl`.
-
-<Tip>
-  The framework is 100% compatible with the `next-intl` rendering system. For more advanced usage and patterns, refer to
-  the [official next-intl documentation](https://next-intl.dev/docs/usage/translations).
-</Tip>
-
-### Basic Usage
-
-1.  **Import the hook**:
-
-    ```typescript
-    import { useTranslations } from "next-intl";
-    ```
-
-2.  **Initialize the hook**: Call `useTranslations()` inside your component to get the translation function (commonly named `t`).
-
-    ```typescript
-    export default function NotFound() {
-      const t = useTranslations();
-
-      return (
-        <h1>{t("Page not found")}</h1>
-      );
-    }
-    ```
-
-    In this example, `"Page not found"` serves as the key to look up the translation. If a translation is found for the current locale, it will be displayed; otherwise, it may fall back to the key itself or the default locale's value depending on configuration.
-
-## Managing Locales Client-Side
-
-You can control language settings and navigation within your components using the `useLocale` hook. This hook exposes the `LocaleContext`, providing methods to switch languages and retrieve locale-specific data.
-
-### Using the Hook
-
-To access the locale functions, import the hook from the core context:
-
-```typescript
-import { useLocale } from "@/app/core/contexts/locale";
-```
-
-### Changing the Language
-
-Use the `set` method to change the current language. This function handles the redirection logic, sending the user to the translated version of the current page if it exists, or falling back to the target language's homepage.
-
-```typescript
-const { set } = useLocale();
-
-<button onClick={() => set('en')}>
-  Switch to English
-</button>
-```
-
-### Listening to Changes
-
-Since the language state is managed via the URL and React Context, components wrapped in the `LocaleProvider` will automatically re-render when the locale changes. You can access the current active locale via the `current` property.
-
-```typescript
-const locale = useLocale();
-useEffect(() => {
-  console.log(`Current language is: ${locale.current}`);
-}, [locale]);
-```
-
-### Getting Available Languages
-
-To retrieve the list of all active languages (e.g., to render a language switcher), use the `get` method:
-
-```typescript
-const { get } = useLocale();
-const locales = get(); // Returns ['en', 'pt', 'es', ...]
-
-return (
-  <ul>
-    {locales.map((lang) => (
-      <li key={lang}>{lang}</li>
-    ))}
-  </ul>
-);
-```
-
-### Links to Homepages
-
-If you need to programmatically link to the homepage of a specific locale, use the `getHomepageLink` method. This is crucial because of the **Home page slug strategy** configured in the backend (see the [Slug documentation](/backend/guides/slug)).
-
-The homepage URL isn't always just the locale prefix; it depends on which document is set as home and the chosen strategy (e.g., identifying by language or by content content). `getHomepageLink` abstracts this complexity, ensuring you always direct users to the correct root path for that language.
-
-```typescript
-const { getHomepageLink } = useLocale();
-
-// Navigates to the English homepage
-const goHome = () => {
-  window.location.href = getHomepageLink("en");
-};
-```
-
-
-# File: frontend/guides/seo.mdx
-
----
-title: "SEO"
-description: "Learn how to manage SEO metadata and structured data in the frontend framework."
----
-
-# Introduction
-
-Search Engine Optimization (SEO) improves your website's visibility on search engines. This framework provides built-in tools to manage metadata and structured data (JSON-LD) dynamically. You maintain high standards for search performance with minimal effort.
-
-## Objectives
-
-- **Automate Metadata**: Generate titles, descriptions, and Open Graph tags from your content.
-- **Implement Structured Data**: Use JSON-LD to help search engines understand your site's structure.
-- **Ensure Performance**: Keep SEO implementations lightweight and fast.
-
-# Metadata Generation
-
-Next.js uses the `generateMetadata` function to handle SEO metadata. This framework includes a utility function, `metaDataGenerator`, to streamline this process.
-
-## How it Works
-
-The `metaDataGenerator` function takes a `Page` object and a list of `Parameters` as input. It returns a `Metadata` object compliant with Next.js standards.
-
-You find this implementation in the page files:
-
-- `src/app/(pages)/[...slug]/page.tsx`.
-- `src/app/page.tsx`.
-
-```typescript
-export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const page: Page = await getPage(slug.join("/"));
-  const parameters: Parameter[] = await getParameters();
-  return metaDataGenerator(page, parameters);
-}
-```
-
-## The Data Source
-
-The `Page` object contains an `seo` property with fields like:
-
-- `metaTitle`: The title tag.
-- `metaDescription`: The meta description.
-- `canonicalURL`: The canonical link.
-- `metaImage`: Social media preview image.
-- `structuredData`: JSON-LD data configuration.
-
-The `metaDataGenerator` maps these fields to the correct Next.js metadata properties, including Open Graph and Twitter Card settings.
-
-# Google Site Verification
-
-You can easily verify your site with Google Search Console using the global parameters system.
-
-## Configuration
-
-To add the verification tag, you simply need to [create a parameter](/backend/guides/parameters) in the Littlebox Strapi Suite with the following details:
-
-- **UID**: `google-site-verification`
-- **Value**: The verification string provided by Google (usually a long alphanumeric string).
-
-The application automatically retrieves this parameter and injects the verification metadata tag into every page.
-
-# JSON-LD and Structured Data
-
-JSON-LD (JavaScript Object Notation for Linked Data) helps search engines understand the content and context of your pages. It allows for "Rich Snippets" in search results, such as FAQs, breadcrumbs, or product details.
-
-This framework provides ready-to-use components to inject JSON-LD into your pages.
-
-## Advantages
-
-- **Better Understanding**: Search engines interpret your content type (e.g., Article, Product, FAQ) accurately.
-- **Rich Results**: Increases the chance of displaying enhanced listings in search results.
-- **Easy Integration**: You drop in a component, and the framework handles the script generation.
-
-## Available Components
-
-### BaseJsonLd
-
-The `BaseJsonLd` component handles general page structured data. It dynamically replaces placeholders like `[META_TITLE]` with actual content from the SEO fields.
-This component requires the SEO plugin to be installed in Strapi. Read the [Install Strapi SEO](/backend/installation#install-strapi-seo) section to learn how to install the plugin.
-
-**Usage:**
-This component is inserted into pages automatically, so there is no need to implement it. See the base files for the implementation:
-
-- `src/app/(pages)/[...slug]/page.tsx`.
-- `src/app/page.tsx`.
-
-```tsx
-<BaseJsonLd page={page} />
-```
-
-This component works in conjunction with the Strapi Community SEO plugin. In Strapi, when you add the SEO component in the `Content-Type Builder`, the document will now have the option to add SEO:
-
-<img style={{ borderRadius: "0.5rem" }} src="/images/add-seo-component.png" />
-
-<img style={{ borderRadius: "0.5rem" }} src="/images/add-seo-component-2.png" />
-
-In addition to standard SEO fields such as `title` and `description`, the component has another important field, `Structured Data`. This field must be filled in with [valid JSON LD](https://json-ld.org/):
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "TouristTrip",
-  "name": "[META_TITLE]",
-  "description": "[META_DESCRIPTION]",
-  "url": "[CANONICAL_URL]",
-  "image": "[META_IMAGE]",
-  "location": {
-    "@type": "Place",
-    "name": "Lisbon",
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "PT",
-      "addressRegion": "Lisbon",
-      "addressLocality": "Lisbon"
-    }
-  },
-  "organizer": {
-    "@type": "Organization",
-    "name": "Littlebox Digital Society",
-    "url": "https://www.littlebox.pt"
-  }
-}
-```
-
-To prevent data duplication, our plugin allows four variables to be inserted into JSON LD:
-
-- `[META_TITLE]`
-- `[META_DESCRIPTION]`
-- `[CANONICAL_URL]`
-- `[META_IMAGE]`
-
-Check file `src/app/core/components/base-jsonld.tsx`, it will automatically replace these tags with values previously filled in the SEO plugin.
-
-### BaseBreadcrumbJsonLd
-
-The `BaseBreadcrumbJsonLd` component generates a `BreadcrumbList` schema. This helps search engines understand the site hierarchy and display breadcrumb navigation in search results.
-
-**Usage:**
-This component is inserted into pages automatically, so there is no need to implement it. See the base files for the implementation:
-
-- `src/app/(pages)/[...slug]/page.tsx`.
-- `src/app/page.tsx`.
-
-```tsx
-<BaseBreadcrumbJsonLd page={page} />
-```
-
-### BaseFaqsJsonLd
-
-The `BaseFaqsJsonLd` component creates an `FAQPage` schema. Use this for pages that contain a list of frequently asked questions.
-
-**Usage:**
-This component should be inserted into pages containing FAQs.
-
-```tsx
-<BaseFaqsJsonLd faqs={faqs} />
-
-// Example:
-<BaseFaqsJsonLd faqs={[
-  {
-    title: "What is your return policy?",
-    text: "Our return policy is 30 days from the date of purchase."
-  }
-]} />
-```
-
-# Summary
-
-By using `metaDataGenerator` and the provided JSON-LD components, you ensure your website uses best practices for technical SEO. You focus on creating content, and the framework handles the technical optimization for search engines.
-
-
-# File: frontend/guides/menu.mdx
-
----
-title: "Menu"
-description: "Learn how to integrate dynamic menus from Strapi into your frontend."
----
-
-The framework comes with a built-in module to handle menus. It connects directly to the backend API, so you don't have to manually fetch menu data.
-
-## How it works
-
-The menu system relies on two main parts: the `MenuProvider` and the `useMenu` hook.
-This system works perfectly with the Strapi menu module. When you update the menu in the Strapi admin panel, the changes reflect instantly on your frontend without changing a single line of code.
-
-<Note>
-  Check the [backend documentation](/backend/guides/menus) to learn how to create and manage menus in the admin panel.
-</Note>
-
-### MenuProvider
-
-The `MenuProvider` wraps your application and makes the menu data available everywhere. The framework automatically fetches the menu data in the `RootLayout` and passes it to this provider, so you don't need to manually handle data fetching or injection.
-
-### useMenu
-
-This hook acts as your gateway to the menu data. Use it in any component to retrieve a specific menu by its **UID**.
-
-## Usage
-
-### Get the menu
-
-First, import the hook and call it inside your component:
-
-```tsx
-import { useMenu } from "@/app/core/contexts/menu";
-
-export default function Navbar() {
-  const menu = useMenu();
-  const headerMenu = menu.get("header");
-
-  return <nav>{/* Your menu items go here */}</nav>;
-}
-```
-
-The `get` method takes the **UID** of the menu you want (e.g., `"header"`) and returns the menu object. If the menu doesn't exist, it throws an error.
-
-### Render items
-
-Once you have the menu object, you can loop through its `children` to render the links.
-
-```tsx
-<ul>
-  {headerMenu.children.map((item) => (
-    <li key={item.id}>
-      <a href={item.url} target={item.target}>
-        {item.title}
-      </a>
-    </li>
-  ))}
-</ul>
-```
-
-Each item contains properties like `url`, `title`, and `target` (e.g., `_self` or `_blank`).
-
-### Nested items
-
-If you have a dropdown or nested structure, just check if an item has children.
-
-```tsx
-{
-  item.children.length > 0 && (
-    <ul>
-      {item.children.map((subItem) => (
-        <li key={subItem.id}>
-          <a href={subItem.url}>{subItem.title}</a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-```
-
-### Metadata
-
-You can attach metadata to any menu item in the Strapi admin panel. This is useful for customizing how items look or behave on the frontend without changing the code structure.
-
-For example, you can use metadata to add a `side` key with values like `"left"` or `"right"` to split your menu.
-
-Here is how you access metadata in your code:
-
-```tsx
-{
-  headerMenu.children
-    .filter((item) => item.metadata.side === "left")
-    .map((item) => (
-      <a key={item.id} href={item.url} className={item.metadata["book-now"] ? "btn-primary" : "link"}>
-        {item.title}
-      </a>
-    ));
-}
-```
-
-This gives you full control to create dynamic, rich menus directly from the CMS.
-
-
-# File: frontend/guides/parameters.mdx
-
----
-title: "Parameters"
-description: "Learn how to access global configuration values in your frontend application"
----
-
-Parameters allow you to configure your application dynamically without changing the code. In this framework, parameters are automatically fetched from the backend and made available globally to all your components.
-
-## How it works
-
-The framework handles the data fetching for you. The `ParameterProvider` is already configured in your main layout, so you don't need to worry about retrieving the data from the API manually. It automatically loads all **public** parameters created in the Strapi backend.
-
-<Note>
-  Check the [backend documentation](/backend/guides/parameters) to learn how to create and manage parameters in the
-  admin panel.
-</Note>
-
-## Accessing Parameters
-
-To use a parameter in your component, you use the `useParameter` hook. This hook gives you access to the `get` function, which retrieves the value of a parameter by its unique identifier (UID).
-
-### Step 1: Import the hook
-
-First, import the `useParameter` hook from the core context.
-
-```tsx
-import { useParameter } from "@/app/core/contexts/parameter";
-```
-
-### Step 2: Retrieve the value
-
-Call the hook inside your component to get the parameter instance. Then, usage the `.get()` method with the parameter's UID to get its value.
-
-```tsx
-export default function WeatherWidget() {
-  // Access the parameter context
-  const parameter = useParameter();
-
-  // Get values by their UID
-  const latitude = parameter.get("support-lat");
-  const longitude = parameter.get("support-long");
-
-  return (
-    <div>
-      <p>Latitude: {latitude}</p>
-      <p>Longitude: {longitude}</p>
-    </div>
-  );
-}
-```
-
-<Warning>
-  The `.get()` method throws an error if the parameter with the specified UID does not exist. Ensure you use the correct
-  UID defined in your backend.
-</Warning>
-
-## Example
-
-Here is how the Weather component uses parameters to fetch location-specific weather data:
-
-```tsx
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParameter } from "@/app/core/contexts/parameter";
-import { getWeather } from "@/app/components/detached/weather/actions";
-
-export default function Weather() {
-  const parameter = useParameter();
-  // ... state definitions
-
-  useEffect(() => {
-    const fetch = async () => {
-      // Retrieve coordinates dynamically
-      const latitude = parameter.get("support-lat");
-      const longitude = parameter.get("support-long");
-
-      // Use values to fetch data
-      const weather = await getWeather(latitude, longitude);
-      // ... update state
-    };
-    fetch();
-  }, []);
-
-  return (
-    // ... component JSX
-  );
-}
-```
-
-
-# File: frontend/guides/slug.mdx
-
----
-title: "Slug"
-description: "Learn how to use slugs to connect URLs to your data."
----
-
-The slug system links your website URLs to your content in Strapi. When you visit a page, the framework uses the slug to find the right data and show the correct template.
-
-## How It Works
-
-The slug matches the path you see in the browser. For example, if you go to `domain.com/about`, the slug is `about`. The framework takes this slug and asks Littlebox Strapi Suite for the page details.
-
-<Note>
-  Check the [backend documentation](/backend/guides/slug) to learn how to create and manage slugs in the admin panel.
-</Note>
-
-### Dynamic Routing
-
-The file `src/app/(pages)/[...slug]/page.tsx` handles these requests. It acts as the main entry point for your dynamic pages. Here is what it does:
-
-1.  **Gets the Slug**: It reads the slug from the URL.
-2.  **Gets Data**: It fetches the page content from Strapi using the `getPage` function.
-3.  **Shows the Page**: It loads and displays the template that matches with [page attributes](/frontend/guides/attributes#template).
-
-## Templates
-
-The `template` field in Littlebox Strapi Suite tells the framework how to display the page. The system looks for a matching folder in `src/app/templates`.
-
-For a template named `home`, the system loads:
-
-- **Logic**: `src/app/templates/home/content.ts` runs a strategy function. You use this to handle data before the page loads.
-- **View**: The default export (often `index.tsx`) inside the folder shows the visual part of the page.
-
-<Warning>
-  Ensure the template name in Strapi matches the folder name in `src/app/templates`. If they do not match, the page
-  handles the error gracefully but may not show what you expect.
-</Warning>
-
-## SEO and Metadata
-
-The framework handles SEO for you automatically. It uses `generateMetadata` to fetch the page data and create the necessary HTML tags.
-
-It also adds structured data (JSON-LD) to help search engines understand your site:
-
-- **Breadcrumbs**: Shows the path to the current page.
-- **Base JSON-LD**: details about the page structure.
-
-## Data Fetching
-
-The `getPage` function handles the connection to the API. It uses a cache to make your site faster.
-
-```typescript
-const getPage = cache(async (slug: string) => {
-  const page = await fetch(
-    `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/modules/pages?slug=${slug}&properties=attributes`,
-    headers,
-  );
-  return page.json();
-});
-```
-
-If the system cannot find a page for the slug, it shows a 404 "Not Found" page.
-
-
-# File: frontend/guides/templates.mdx
-
----
-title: "Templates"
-description: "Learn how to use templates to control page structure and data."
----
-
-The template system connects your backend structure to the frontend layout. It allows you to define different rendering strategies for different types of pages.
-
-When you assign a template to a page in Littlebox Strapi Suite, the framework looks for a matching folder in `app/templates` and renders its `index.tsx` file.
-
-<Note>
-  Check the [backend documentation](/backend/guides/page-attributes#template) to learn how to create and manage
-  templates in the admin panel.
-</Note>
-
-## The Default Template
-
-The `default` template is the most versatile option. Instead of enforcing a fixed layout, it dynamically renders the blocks (components) defined in your Strapi content.
-
-You typically use this template for landing pages, about pages, or any page constructed from flexible content blocks.
-
-### How It Works
-
-Open `app/templates/default/index.tsx` to see the implementation. The component receives a `page` prop containing all the data from Strapi. It iterates over the `blocks` array and renders the specific component for each block type.
-
-```tsx
-import { Page } from "@/app/core/types";
-// Import block components...
-
-interface Props {
-  page: Page;
-}
-
-export default function Default({ page }: Props) {
-  return (
-    <div>
-      {page.document.blocks.map((block: any, index: number) => (
-        <Fragment key={index}>
-          {block.__component === "header.header-main" && <HeaderMain data={block} />}
-          {block.__component === "blocks.hero" && <Hero data={block} />}
-          {/* Additional block mappings */}
-        </Fragment>
-      ))}
-    </div>
-  );
-}
-```
-
-This structure allows content editors to build pages freely by stacking blocks, without needing a developer to create a new page layout for every variation.
-
-The code above is not part of the framework core. It is only an example.
-Avoid creating many templates. Instead, break the site into components and use Strapi [dynamic zones](https://docs.strapi.io/cms/features/content-type-builder#dynamiczones) together with [components](https://docs.strapi.io/cms/features/content-type-builder#components) to build pages.
-In the default template, iterate over the blocks and map them to their corresponding React components.
-This approach lets you create independent blocks that you can add, remove, or reorder directly in Strapi, without writing frontend code. It also gives content managers the freedom to create new pages by reusing existing components.
-
-## Content Injection
-
-You often need to include data that doesn't come directly from the page's main fields in Strapi. The framework solves this with **Content Injection**.
-
-You perform content injection using a `content.ts` file located within your specific template folder (e.g., `app/templates/default/content.ts`).
-
-### Purpose
-
-Use content injection to:
-
-- **Fetch External Data**: Load data from third-party APIs or other services.
-- **Compute Values**: Calculate values server-side before the page renders.
-- **Enrich the Page Object**: Add extra properties to the `page` object that your components need.
-
-### How to Use
-
-Create a `content.ts` file in your template directory. Export a default asynchronous function that receives the `Page` object. Any changes you make to this object persist when the framework passes it to your template component.
-
-```typescript
-import { Page } from "@/app/core/types";
-
-export default async function (page: Page): Promise<void> {
-  // Inject a custom value
-  page.document.serverTime = new Date().toISOString();
-
-  // Fetch external data
-  const res = await fetch("https://api.example.com/data");
-  const externalData = await res.json();
-
-  // Attach data to the document to use in index.tsx
-  page.document.externalData = externalData;
-}
-```
-
-The framework runs this function on the server before rendering the page, ensuring your data is ready when the component loads.
 
 
 # File: frontend/guides/ecommerce/overview.mdx
@@ -4259,6 +3473,7 @@ export function formatMoney(cents: number, locale: string): string {
   return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 ```
+
 
 # File: frontend/guides/ecommerce/bff.mdx
 
@@ -4764,6 +3979,7 @@ export type AccountProfile = {
 };
 ```
 
+
 # File: frontend/guides/ecommerce/catalog.mdx
 
 ---
@@ -5064,6 +4280,7 @@ Returns the active collections sorted by title, paginated like the products (`pa
 
 Returns one collection with the same fields. An unknown or inactive collection answers `404 NOT_FOUND`. List its products with `GET /products?collection=:slug`. The API never exposes whether a collection is manual or automated, nor its rules.
 
+
 # File: frontend/guides/ecommerce/cart.mdx
 
 ---
@@ -5363,6 +4580,7 @@ export default async function CartPage() {
   `errors[].path` instead of throwing, so the customer can fix the cart.
 </Tip>
 
+
 # File: frontend/guides/ecommerce/shipping.mdx
 
 ---
@@ -5458,6 +4676,7 @@ The order then ships to the point, with the customer's name and phone from `ship
 | 400 | `INVALID_POSTAL_CODE` | `pickupPostalCode` or `shippingAddress.postalCode` | The searched code is not a Portuguese postal code. |
 | 400 | `PICKUP_NOT_AVAILABLE` | `shipping` | Pickup is not available for that postal code. |
 | 502 | `PICKUP_SEARCH_FAILED` | | DPD failed. Retry. Strapi never accepts an unconfirmed point. |
+
 
 # File: frontend/guides/ecommerce/promotions.mdx
 
@@ -5612,6 +4831,7 @@ Session: checkout. Rate limit: `storeCredit.check`.
 For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED` or `STORE_CREDIT_EMPTY`; `400 invalid_email` on `email`.
 
 To use it, send `storeCreditCode` with the order. Strapi pays `min(balance, total)` from the credit. The order answer's `due` tells what is left to pay. When `due` is `0`, there is nothing to pay on Stripe.
+
 
 # File: frontend/guides/ecommerce/checkout.mdx
 
@@ -5870,6 +5090,7 @@ Render the review step on the server and put a new key in the form each time it 
   own total differs.
 </Warning>
 
+
 # File: frontend/guides/ecommerce/payments.mdx
 
 ---
@@ -6037,6 +5258,7 @@ The storefront API only creates Stripe links. There is no manual payment method 
 - A guest reads only the orders placed with its own checkout session. Keep the guest cookie until the customer reaches the confirmation page.
 - A logged in customer reads all their orders, including guest orders placed with the same email before they registered.
 - Order emails contain no "view your order" link to the storefront. Guests follow their order by email.
+
 
 # File: frontend/guides/ecommerce/accounts.mdx
 
@@ -6427,6 +5649,7 @@ Lists the customer's orders, newest first. `pageSize` defaults to 10 and caps at
 
 The store owner can block a customer. Blocking ends all their sessions. After that, login answers `INVALID_CREDENTIALS`, the email links answer `TOKEN_INVALID`, register, resend and forgot password do nothing, and guest checkout with that email answers `403 CUSTOMER_BLOCKED`. Show a neutral message and the store's support contact.
 
+
 # File: frontend/guides/ecommerce/errors.mdx
 
 ---
@@ -6509,6 +5732,7 @@ Over a limit, Strapi answers `429` with a `Retry-After` header and `details: { c
   when Strapi restarts.
 </Warning>
 
+
 # File: frontend/guides/ecommerce/go-live.mdx
 
 ---
@@ -6543,6 +5767,812 @@ description: "Check everything before your store goes live."
     - A revoked session drops the cookie and the customer continues as a guest.
   </Accordion>
 </AccordionGroup>
+
+
+# File: frontend/guides/essentials.mdx
+
+---
+title: "Essentials"
+description: "Understand the core structure and essential files of the frontend framework."
+---
+
+This guide covers the essential files and directories of the frontend framework. It explains the purpose of each component and differentiates between the framework core and your project-specific implementations.
+
+## Core Directory
+
+The `app/core` folder is the heart of the framework. You generally do not need to touch these files unless you are modifying the framework itself.
+
+### `types.ts`
+
+Located in `app/core/types.ts`, this file handles all the TypeScript interfaces that map to the Strapi data models. It defines the structure for Pages, Menus, and other core data types used throughout the application.
+
+### `components`
+
+The `app/core/components` directory contains the base React components that drive the application, such as the Base Layout, Base Template, and JSON-LD components. These ensure consistent rendering and SEO structure across your site.
+
+### `contexts`
+
+The `app/core/contexts` directory provides the React Contexts that manage global state. This includes:
+
+- **Locale**: Manages the current language and routing.
+- **Menu**: Handles the navigation data fetched from Strapi.
+- **Parameters**: Stores global configuration settings.
+
+### `lib`
+
+The `app/core/lib` folder contains utility functions, most notably the `metaDataGenerator`, which standardizes how SEO metadata is constructed from Strapi data.
+
+## Root Application Files
+
+These files sit at the root of the `app` directory and serve as the entry points for your application.
+
+### `layout.tsx`
+
+This is your root layout file. It wraps your entire application with necessary providers (Locale, Menu, Parameters, NextIntl) and handles font loading (`Inter` and `Ovtreasure`).
+**Note**: While this is a framework file, you modify it to add custom providers, change fonts, or update favicons.
+
+### `page.tsx`
+
+This file acts as the main entry point for the homepage. It fetches the initial data and dynamically determines which template to render based on the `model` attribute from Strapi. It also executes the `content.ts` injection strategy if one exists for the active template.
+
+### `global.scss`
+
+Located at `app/globals.scss`, this file holds the global styles. It is part of the framework structure, but you use it to import your project's custom SCSS or define global CSS rules.
+
+### `not-found.tsx`
+
+This file handles 404 errors. The framework provides the structure, but you implement the specific UI (images, text, layout) to match your project's design.
+
+### SEO Files
+
+- **`robots.ts`**: Automatically generates the `robots.txt` file based on environment variables.
+- **`sitemap.ts`**: Automatically generates the `sitemap.xml` by fetching all valid pages from Strapi and mapping their localized URLs.
+
+## Dynamic Routing
+
+The framework handles routing dynamically through the `app/(pages)` directory.
+
+### `[...slug]/page.tsx`
+
+Located in `app/(pages)/[...slug]/page.tsx`, this file catches all routes that are not the homepage.
+
+- **Functionality**: It uses the URL slug to fetch the corresponding page data from Strapi and renders the appropriate template.
+- **Customization**: Although this is a framework file, it serves as a key integration point. You can modify it to add global components that should appear on all inner pages, such as specific headers, floating action buttons, or other layout elements that are independent of the chosen template.
+
+## Templates System
+
+The framework uses a dynamic template system located in `app/templates`.
+
+### Default Template
+
+The `app/templates/default` folder is the only template included with the framework core.
+
+- **`index.tsx`**: The main component that iterates over the blocks defined in Strapi and renders the corresponding React components.
+
+### Content Injection (`content.ts`)
+
+You can inject custom data into a template using a `content.ts` file. This file usually resides in your template folder (e.g., `app/templates/default/content.ts`). Check the [Templates](/frontend/guides/templates) section for a better understanding of how `content.ts` works.
+
+The `content.ts` export allows you to:
+
+1.  **Modify the Page Object**: You can use this function to modify the page object and inject custom data. For example, or you can add a custom property to the page object, or change the existing ones, etc.
+2.  **Fetch External Data**: It's possible to use this function to fetch data from external sources and inject it into the page object.
+
+Example usage in `content.ts`:
+
+```typescript
+import { Page } from "@/app/core/types";
+
+export default async function (page: Page): Promise<void> {
+  // Inject custom property into the page object
+  page.document.custom = "custom property value";
+
+  // Fetch external data and inject it
+  const response = await fetch("https://api.example.com/data");
+  const data = await response.json();
+  page.document.externalData = data;
+}
+```
+
+## Internationalization
+
+### `middleware.ts`
+
+This file connects your Next.js application to the Strapi backend to validate locales. It checks the URL path, verifies if the requested locale exists in Strapi, and manages the routing and cookie setting for internationalization.
+
+### `i18n` Folder
+
+The `i18n` directory configures the `next-intl` library. It handles the request scope and fetches the translation strings directly from Strapi.
+
+**What are "Translations"?**
+
+These translations are standalone strings that do not belong to any specific document (page) context. They are typically used for static UI elements like buttons ("Book now"), labels ("About us"), or error messages. By fetching them from the backend, you ensure these strings can be managed via the CMS without requiring code deployments for text changes.
+
+For more details on how these are managed in the backend, refer to the [Translations](/backend/guides/translations) guide.
+
+## Project vs. Framework
+
+While the folder structure is provided by the framework, the contents of the following directories are usually 100% your project's implementation:
+
+- **`app/api`**: Create your custom API endpoints.
+- **`app/components`**: Build your project-specific UI components.
+- **`app/context`**: Create custom React contexts for your application's specific needs.
+- **`app/assets`**: Store your static assets (images, fonts, etc.).
+
+
+# File: frontend/guides/internationalization.mdx
+
+---
+title: "Internationalization"
+description: "Learn how the framework handles multi-language support and connects with Strapi."
+---
+
+## Overview
+
+The framework provides out-of-the-box internationalization (i18n) support, fully integrated with Strapi. It relies on `next-intl` to handle server-side translations and routing, ensuring that your application is accessible in multiple languages with minimal configuration.
+
+## How It Works
+
+The i18n system operates through two main server-side components that communicate directly with your Strapi backend.
+
+### Middleware configuration
+
+The `src/middleware.ts` file acts as the entry point for every request. Its primary role is to determine the user's locale based on the URL path.
+
+1.  **Fetching Locales**: It dynamically fetches the list of available locales from Strapi (`/api/littlebox-strapi-suite/modules/locales`).
+2.  **Routing**: It checks if the current path starts with a valid locale (e.g., `/en/about`).
+3.  **Cookie Management**: If a locale is detected, it proceeds; otherwise, it assigns the default locale and sets the `NEXT_LOCALE` cookie.
+
+```typescript src/middleware.ts
+const data = await fetch(
+  `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/modules/locales`,
+  // ... authentication headers
+).then((res) => res.json());
+
+// Determines the locale from the path or falls back to default
+const path = req.nextUrl.pathname.split("/");
+const pathLocale = data.locales.find((locale) => locale === path[1]);
+const locale = pathLocale || data.default;
+```
+
+### Cookie Synchronization
+
+The `NEXT_LOCALE` cookie serves as the source of truth for the user's preferred language across the session. The framework ensures your application stays in sync with this cookie through the `BaseLayout` component (`src/app/core/components/base-layout.tsx`).
+
+This component actively monitors the `NEXT_LOCALE` cookie. If it detects a change in the cookie's value (for example, after a redirection or a manual set), it automatically triggers a `router.refresh()`. This action ensures that the server-side components re-render with the correct locale data without requiring a full page reload, maintaining a smooth user experience.
+
+### Loading Translations
+
+The `src/i18n/request.ts` file is responsible for populating the translation messages for the determined locale.
+
+It automatically fetches translations from Strapi (`/api/littlebox-strapi-suite/modules/translations`), specifically requesting data for the active language. The system then maps these translations by their unique identifier (`uid`), enabling you to reference them easily in your components.
+
+## Displaying Translations
+
+Once translations are loaded, you can display them in your components using the `useTranslations` hook from `next-intl`.
+
+<Tip>
+  The framework is 100% compatible with the `next-intl` rendering system. For more advanced usage and patterns, refer to
+  the [official next-intl documentation](https://next-intl.dev/docs/usage/translations).
+</Tip>
+
+### Basic Usage
+
+1.  **Import the hook**:
+
+    ```typescript
+    import { useTranslations } from "next-intl";
+    ```
+
+2.  **Initialize the hook**: Call `useTranslations()` inside your component to get the translation function (commonly named `t`).
+
+    ```typescript
+    export default function NotFound() {
+      const t = useTranslations();
+
+      return (
+        <h1>{t("Page not found")}</h1>
+      );
+    }
+    ```
+
+    In this example, `"Page not found"` serves as the key to look up the translation. If a translation is found for the current locale, it will be displayed; otherwise, it may fall back to the key itself or the default locale's value depending on configuration.
+
+## Managing Locales Client-Side
+
+You can control language settings and navigation within your components using the `useLocale` hook. This hook exposes the `LocaleContext`, providing methods to switch languages and retrieve locale-specific data.
+
+### Using the Hook
+
+To access the locale functions, import the hook from the core context:
+
+```typescript
+import { useLocale } from "@/app/core/contexts/locale";
+```
+
+### Changing the Language
+
+Use the `set` method to change the current language. This function handles the redirection logic, sending the user to the translated version of the current page if it exists, or falling back to the target language's homepage.
+
+```typescript
+const { set } = useLocale();
+
+<button onClick={() => set('en')}>
+  Switch to English
+</button>
+```
+
+### Listening to Changes
+
+Since the language state is managed via the URL and React Context, components wrapped in the `LocaleProvider` will automatically re-render when the locale changes. You can access the current active locale via the `current` property.
+
+```typescript
+const locale = useLocale();
+useEffect(() => {
+  console.log(`Current language is: ${locale.current}`);
+}, [locale]);
+```
+
+### Getting Available Languages
+
+To retrieve the list of all active languages (e.g., to render a language switcher), use the `get` method:
+
+```typescript
+const { get } = useLocale();
+const locales = get(); // Returns ['en', 'pt', 'es', ...]
+
+return (
+  <ul>
+    {locales.map((lang) => (
+      <li key={lang}>{lang}</li>
+    ))}
+  </ul>
+);
+```
+
+### Links to Homepages
+
+If you need to programmatically link to the homepage of a specific locale, use the `getHomepageLink` method. This is crucial because of the **Home page slug strategy** configured in the backend (see the [Slug documentation](/backend/guides/slug)).
+
+The homepage URL isn't always just the locale prefix; it depends on which document is set as home and the chosen strategy (e.g., identifying by language or by content content). `getHomepageLink` abstracts this complexity, ensuring you always direct users to the correct root path for that language.
+
+```typescript
+const { getHomepageLink } = useLocale();
+
+// Navigates to the English homepage
+const goHome = () => {
+  window.location.href = getHomepageLink("en");
+};
+```
+
+
+# File: frontend/guides/menu.mdx
+
+---
+title: "Menu"
+description: "Learn how to integrate dynamic menus from Strapi into your frontend."
+---
+
+The framework comes with a built-in module to handle menus. It connects directly to the backend API, so you don't have to manually fetch menu data.
+
+## How it works
+
+The menu system relies on two main parts: the `MenuProvider` and the `useMenu` hook.
+This system works perfectly with the Strapi menu module. When you update the menu in the Strapi admin panel, the changes reflect instantly on your frontend without changing a single line of code.
+
+<Note>
+  Check the [backend documentation](/backend/guides/menus) to learn how to create and manage menus in the admin panel.
+</Note>
+
+### MenuProvider
+
+The `MenuProvider` wraps your application and makes the menu data available everywhere. The framework automatically fetches the menu data in the `RootLayout` and passes it to this provider, so you don't need to manually handle data fetching or injection.
+
+### useMenu
+
+This hook acts as your gateway to the menu data. Use it in any component to retrieve a specific menu by its **UID**.
+
+## Usage
+
+### Get the menu
+
+First, import the hook and call it inside your component:
+
+```tsx
+import { useMenu } from "@/app/core/contexts/menu";
+
+export default function Navbar() {
+  const menu = useMenu();
+  const headerMenu = menu.get("header");
+
+  return <nav>{/* Your menu items go here */}</nav>;
+}
+```
+
+The `get` method takes the **UID** of the menu you want (e.g., `"header"`) and returns the menu object. If the menu doesn't exist, it throws an error.
+
+### Render items
+
+Once you have the menu object, you can loop through its `children` to render the links.
+
+```tsx
+<ul>
+  {headerMenu.children.map((item) => (
+    <li key={item.id}>
+      <a href={item.url} target={item.target}>
+        {item.title}
+      </a>
+    </li>
+  ))}
+</ul>
+```
+
+Each item contains properties like `url`, `title`, and `target` (e.g., `_self` or `_blank`).
+
+### Nested items
+
+If you have a dropdown or nested structure, just check if an item has children.
+
+```tsx
+{
+  item.children.length > 0 && (
+    <ul>
+      {item.children.map((subItem) => (
+        <li key={subItem.id}>
+          <a href={subItem.url}>{subItem.title}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+### Metadata
+
+You can attach metadata to any menu item in the Strapi admin panel. This is useful for customizing how items look or behave on the frontend without changing the code structure.
+
+For example, you can use metadata to add a `side` key with values like `"left"` or `"right"` to split your menu.
+
+Here is how you access metadata in your code:
+
+```tsx
+{
+  headerMenu.children
+    .filter((item) => item.metadata.side === "left")
+    .map((item) => (
+      <a key={item.id} href={item.url} className={item.metadata["book-now"] ? "btn-primary" : "link"}>
+        {item.title}
+      </a>
+    ));
+}
+```
+
+This gives you full control to create dynamic, rich menus directly from the CMS.
+
+
+# File: frontend/guides/parameters.mdx
+
+---
+title: "Parameters"
+description: "Learn how to access global configuration values in your frontend application"
+---
+
+Parameters allow you to configure your application dynamically without changing the code. In this framework, parameters are automatically fetched from the backend and made available globally to all your components.
+
+## How it works
+
+The framework handles the data fetching for you. The `ParameterProvider` is already configured in your main layout, so you don't need to worry about retrieving the data from the API manually. It automatically loads all **public** parameters created in the Strapi backend.
+
+<Note>
+  Check the [backend documentation](/backend/guides/parameters) to learn how to create and manage parameters in the
+  admin panel.
+</Note>
+
+## Accessing Parameters
+
+To use a parameter in your component, you use the `useParameter` hook. This hook gives you access to the `get` function, which retrieves the value of a parameter by its unique identifier (UID).
+
+### Step 1: Import the hook
+
+First, import the `useParameter` hook from the core context.
+
+```tsx
+import { useParameter } from "@/app/core/contexts/parameter";
+```
+
+### Step 2: Retrieve the value
+
+Call the hook inside your component to get the parameter instance. Then, usage the `.get()` method with the parameter's UID to get its value.
+
+```tsx
+export default function WeatherWidget() {
+  // Access the parameter context
+  const parameter = useParameter();
+
+  // Get values by their UID
+  const latitude = parameter.get("support-lat");
+  const longitude = parameter.get("support-long");
+
+  return (
+    <div>
+      <p>Latitude: {latitude}</p>
+      <p>Longitude: {longitude}</p>
+    </div>
+  );
+}
+```
+
+<Warning>
+  The `.get()` method throws an error if the parameter with the specified UID does not exist. Ensure you use the correct
+  UID defined in your backend.
+</Warning>
+
+## Example
+
+Here is how the Weather component uses parameters to fetch location-specific weather data:
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParameter } from "@/app/core/contexts/parameter";
+import { getWeather } from "@/app/components/detached/weather/actions";
+
+export default function Weather() {
+  const parameter = useParameter();
+  // ... state definitions
+
+  useEffect(() => {
+    const fetch = async () => {
+      // Retrieve coordinates dynamically
+      const latitude = parameter.get("support-lat");
+      const longitude = parameter.get("support-long");
+
+      // Use values to fetch data
+      const weather = await getWeather(latitude, longitude);
+      // ... update state
+    };
+    fetch();
+  }, []);
+
+  return (
+    // ... component JSX
+  );
+}
+```
+
+
+# File: frontend/guides/seo.mdx
+
+---
+title: "SEO"
+description: "Learn how to manage SEO metadata and structured data in the frontend framework."
+---
+
+# Introduction
+
+Search Engine Optimization (SEO) improves your website's visibility on search engines. This framework provides built-in tools to manage metadata and structured data (JSON-LD) dynamically. You maintain high standards for search performance with minimal effort.
+
+## Objectives
+
+- **Automate Metadata**: Generate titles, descriptions, and Open Graph tags from your content.
+- **Implement Structured Data**: Use JSON-LD to help search engines understand your site's structure.
+- **Ensure Performance**: Keep SEO implementations lightweight and fast.
+
+# Metadata Generation
+
+Next.js uses the `generateMetadata` function to handle SEO metadata. This framework includes a utility function, `metaDataGenerator`, to streamline this process.
+
+## How it Works
+
+The `metaDataGenerator` function takes a `Page` object and a list of `Parameters` as input. It returns a `Metadata` object compliant with Next.js standards.
+
+You find this implementation in the page files:
+
+- `src/app/(pages)/[...slug]/page.tsx`.
+- `src/app/page.tsx`.
+
+```typescript
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const page: Page = await getPage(slug.join("/"));
+  const parameters: Parameter[] = await getParameters();
+  return metaDataGenerator(page, parameters);
+}
+```
+
+## The Data Source
+
+The `Page` object contains an `seo` property with fields like:
+
+- `metaTitle`: The title tag.
+- `metaDescription`: The meta description.
+- `canonicalURL`: The canonical link.
+- `metaImage`: Social media preview image.
+- `structuredData`: JSON-LD data configuration.
+
+The `metaDataGenerator` maps these fields to the correct Next.js metadata properties, including Open Graph and Twitter Card settings.
+
+# Google Site Verification
+
+You can easily verify your site with Google Search Console using the global parameters system.
+
+## Configuration
+
+To add the verification tag, you simply need to [create a parameter](/backend/guides/parameters) in the Littlebox Strapi Suite with the following details:
+
+- **UID**: `google-site-verification`
+- **Value**: The verification string provided by Google (usually a long alphanumeric string).
+
+The application automatically retrieves this parameter and injects the verification metadata tag into every page.
+
+# JSON-LD and Structured Data
+
+JSON-LD (JavaScript Object Notation for Linked Data) helps search engines understand the content and context of your pages. It allows for "Rich Snippets" in search results, such as FAQs, breadcrumbs, or product details.
+
+This framework provides ready-to-use components to inject JSON-LD into your pages.
+
+## Advantages
+
+- **Better Understanding**: Search engines interpret your content type (e.g., Article, Product, FAQ) accurately.
+- **Rich Results**: Increases the chance of displaying enhanced listings in search results.
+- **Easy Integration**: You drop in a component, and the framework handles the script generation.
+
+## Available Components
+
+### BaseJsonLd
+
+The `BaseJsonLd` component handles general page structured data. It dynamically replaces placeholders like `[META_TITLE]` with actual content from the SEO fields.
+This component requires the SEO plugin to be installed in Strapi. Read the [Install Strapi SEO](/backend/installation#install-strapi-seo) section to learn how to install the plugin.
+
+**Usage:**
+This component is inserted into pages automatically, so there is no need to implement it. See the base files for the implementation:
+
+- `src/app/(pages)/[...slug]/page.tsx`.
+- `src/app/page.tsx`.
+
+```tsx
+<BaseJsonLd page={page} />
+```
+
+This component works in conjunction with the Strapi Community SEO plugin. In Strapi, when you add the SEO component in the `Content-Type Builder`, the document will now have the option to add SEO:
+
+<img style={{ borderRadius: "0.5rem" }} src="/images/add-seo-component.png" />
+
+<img style={{ borderRadius: "0.5rem" }} src="/images/add-seo-component-2.png" />
+
+In addition to standard SEO fields such as `title` and `description`, the component has another important field, `Structured Data`. This field must be filled in with [valid JSON LD](https://json-ld.org/):
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "TouristTrip",
+  "name": "[META_TITLE]",
+  "description": "[META_DESCRIPTION]",
+  "url": "[CANONICAL_URL]",
+  "image": "[META_IMAGE]",
+  "location": {
+    "@type": "Place",
+    "name": "Lisbon",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "PT",
+      "addressRegion": "Lisbon",
+      "addressLocality": "Lisbon"
+    }
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "Littlebox Digital Society",
+    "url": "https://www.littlebox.pt"
+  }
+}
+```
+
+To prevent data duplication, our plugin allows four variables to be inserted into JSON LD:
+
+- `[META_TITLE]`
+- `[META_DESCRIPTION]`
+- `[CANONICAL_URL]`
+- `[META_IMAGE]`
+
+Check file `src/app/core/components/base-jsonld.tsx`, it will automatically replace these tags with values previously filled in the SEO plugin.
+
+### BaseBreadcrumbJsonLd
+
+The `BaseBreadcrumbJsonLd` component generates a `BreadcrumbList` schema. This helps search engines understand the site hierarchy and display breadcrumb navigation in search results.
+
+**Usage:**
+This component is inserted into pages automatically, so there is no need to implement it. See the base files for the implementation:
+
+- `src/app/(pages)/[...slug]/page.tsx`.
+- `src/app/page.tsx`.
+
+```tsx
+<BaseBreadcrumbJsonLd page={page} />
+```
+
+### BaseFaqsJsonLd
+
+The `BaseFaqsJsonLd` component creates an `FAQPage` schema. Use this for pages that contain a list of frequently asked questions.
+
+**Usage:**
+This component should be inserted into pages containing FAQs.
+
+```tsx
+<BaseFaqsJsonLd faqs={faqs} />
+
+// Example:
+<BaseFaqsJsonLd faqs={[
+  {
+    title: "What is your return policy?",
+    text: "Our return policy is 30 days from the date of purchase."
+  }
+]} />
+```
+
+# Summary
+
+By using `metaDataGenerator` and the provided JSON-LD components, you ensure your website uses best practices for technical SEO. You focus on creating content, and the framework handles the technical optimization for search engines.
+
+
+# File: frontend/guides/slug.mdx
+
+---
+title: "Slug"
+description: "Learn how to use slugs to connect URLs to your data."
+---
+
+The slug system links your website URLs to your content in Strapi. When you visit a page, the framework uses the slug to find the right data and show the correct template.
+
+## How It Works
+
+The slug matches the path you see in the browser. For example, if you go to `domain.com/about`, the slug is `about`. The framework takes this slug and asks Littlebox Strapi Suite for the page details.
+
+<Note>
+  Check the [backend documentation](/backend/guides/slug) to learn how to create and manage slugs in the admin panel.
+</Note>
+
+### Dynamic Routing
+
+The file `src/app/(pages)/[...slug]/page.tsx` handles these requests. It acts as the main entry point for your dynamic pages. Here is what it does:
+
+1.  **Gets the Slug**: It reads the slug from the URL.
+2.  **Gets Data**: It fetches the page content from Strapi using the `getPage` function.
+3.  **Shows the Page**: It loads and displays the template that matches with [page attributes](/frontend/guides/attributes#template).
+
+## Templates
+
+The `template` field in Littlebox Strapi Suite tells the framework how to display the page. The system looks for a matching folder in `src/app/templates`.
+
+For a template named `home`, the system loads:
+
+- **Logic**: `src/app/templates/home/content.ts` runs a strategy function. You use this to handle data before the page loads.
+- **View**: The default export (often `index.tsx`) inside the folder shows the visual part of the page.
+
+<Warning>
+  Ensure the template name in Strapi matches the folder name in `src/app/templates`. If they do not match, the page
+  handles the error gracefully but may not show what you expect.
+</Warning>
+
+## SEO and Metadata
+
+The framework handles SEO for you automatically. It uses `generateMetadata` to fetch the page data and create the necessary HTML tags.
+
+It also adds structured data (JSON-LD) to help search engines understand your site:
+
+- **Breadcrumbs**: Shows the path to the current page.
+- **Base JSON-LD**: details about the page structure.
+
+## Data Fetching
+
+The `getPage` function handles the connection to the API. It uses a cache to make your site faster.
+
+```typescript
+const getPage = cache(async (slug: string) => {
+  const page = await fetch(
+    `${process.env.API_BASE_URL}/api/littlebox-strapi-suite/modules/pages?slug=${slug}&properties=attributes`,
+    headers,
+  );
+  return page.json();
+});
+```
+
+If the system cannot find a page for the slug, it shows a 404 "Not Found" page.
+
+
+# File: frontend/guides/templates.mdx
+
+---
+title: "Templates"
+description: "Learn how to use templates to control page structure and data."
+---
+
+The template system connects your backend structure to the frontend layout. It allows you to define different rendering strategies for different types of pages.
+
+When you assign a template to a page in Littlebox Strapi Suite, the framework looks for a matching folder in `app/templates` and renders its `index.tsx` file.
+
+<Note>
+  Check the [backend documentation](/backend/guides/page-attributes#template) to learn how to create and manage
+  templates in the admin panel.
+</Note>
+
+## The Default Template
+
+The `default` template is the most versatile option. Instead of enforcing a fixed layout, it dynamically renders the blocks (components) defined in your Strapi content.
+
+You typically use this template for landing pages, about pages, or any page constructed from flexible content blocks.
+
+### How It Works
+
+Open `app/templates/default/index.tsx` to see the implementation. The component receives a `page` prop containing all the data from Strapi. It iterates over the `blocks` array and renders the specific component for each block type.
+
+```tsx
+import { Page } from "@/app/core/types";
+// Import block components...
+
+interface Props {
+  page: Page;
+}
+
+export default function Default({ page }: Props) {
+  return (
+    <div>
+      {page.document.blocks.map((block: any, index: number) => (
+        <Fragment key={index}>
+          {block.__component === "header.header-main" && <HeaderMain data={block} />}
+          {block.__component === "blocks.hero" && <Hero data={block} />}
+          {/* Additional block mappings */}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+```
+
+This structure allows content editors to build pages freely by stacking blocks, without needing a developer to create a new page layout for every variation.
+
+The code above is not part of the framework core. It is only an example.
+Avoid creating many templates. Instead, break the site into components and use Strapi [dynamic zones](https://docs.strapi.io/cms/features/content-type-builder#dynamiczones) together with [components](https://docs.strapi.io/cms/features/content-type-builder#components) to build pages.
+In the default template, iterate over the blocks and map them to their corresponding React components.
+This approach lets you create independent blocks that you can add, remove, or reorder directly in Strapi, without writing frontend code. It also gives content managers the freedom to create new pages by reusing existing components.
+
+## Content Injection
+
+You often need to include data that doesn't come directly from the page's main fields in Strapi. The framework solves this with **Content Injection**.
+
+You perform content injection using a `content.ts` file located within your specific template folder (e.g., `app/templates/default/content.ts`).
+
+### Purpose
+
+Use content injection to:
+
+- **Fetch External Data**: Load data from third-party APIs or other services.
+- **Compute Values**: Calculate values server-side before the page renders.
+- **Enrich the Page Object**: Add extra properties to the `page` object that your components need.
+
+### How to Use
+
+Create a `content.ts` file in your template directory. Export a default asynchronous function that receives the `Page` object. Any changes you make to this object persist when the framework passes it to your template component.
+
+```typescript
+import { Page } from "@/app/core/types";
+
+export default async function (page: Page): Promise<void> {
+  // Inject a custom value
+  page.document.serverTime = new Date().toISOString();
+
+  // Fetch external data
+  const res = await fetch("https://api.example.com/data");
+  const externalData = await res.json();
+
+  // Attach data to the document to use in index.tsx
+  page.document.externalData = externalData;
+}
+```
+
+The framework runs this function on the server before rendering the page, ensuring your data is ready when the component loads.
+
 
 # File: hosting/plans.mdx
 
@@ -6624,4 +6654,3 @@ Contact us at **tools@littlebox.pt** today and discover how powerful strategies 
 sales.
 
 </Tip>
-
