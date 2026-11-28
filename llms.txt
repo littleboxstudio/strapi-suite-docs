@@ -14,6 +14,7 @@
 - [Introduction](backend/introduction.mdx) - Welcome to the backend documentation.
 - [Installation](backend/installation.mdx) - Learn how to install the Littlebox Strapi Suite Plugin.
 ### Guides
+- [Duplicate content](backend/guides/duplicate-content.mdx) - Copy all the content of the default language into another language in one action, translated with AI, with the relations pointing at the copies in that language.
 - [Menus](backend/guides/menus.mdx) - Learn how to create dynamic menus and connect them to the frontend using the API.
 - [Page Attributes](backend/guides/page-attributes.mdx) - Learn how to use a page's attributes.
 - [Parameters](backend/guides/parameters.mdx) - Learn how to create parameters and connect them to the frontend using the API.

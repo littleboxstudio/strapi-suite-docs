@@ -33,6 +33,7 @@
           {
             "group": "Guides",
             "pages": [
+              "backend/guides/duplicate-content",
               "backend/guides/menus",
               "backend/guides/page-attributes",
               "backend/guides/parameters",
