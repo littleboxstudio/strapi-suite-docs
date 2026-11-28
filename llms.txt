@@ -14,18 +14,11 @@
 - [Introduction](backend/introduction.mdx) - Welcome to the backend documentation.
 - [Installation](backend/installation.mdx) - Learn how to install the Littlebox Strapi Suite Plugin.
 ### Guides
-- [Duplicate content](backend/guides/duplicate-content.mdx) - Copy all the content of the default language into another language in one action, translated with AI, with the relations pointing at the copies in that language.
-- [Menus](backend/guides/menus.mdx) - Learn how to create dynamic menus and connect them to the frontend using the API.
-- [Page Attributes](backend/guides/page-attributes.mdx) - Learn how to use a page's attributes.
-- [Parameters](backend/guides/parameters.mdx) - Learn how to create parameters and connect them to the frontend using the API.
-- [Sitemap](backend/guides/sitemap.mdx) - Learn how to manage sitemaps.
-- [Slug](backend/guides/slug.mdx) - Learn how to create slugs and connect them to the frontend using the API.
-- [Tabs](backend/guides/tabs.mdx) - Learn how to organize the fields of a content type in tabs and how they are returned by the API.
-- [Translations](backend/guides/translations.mdx) - Learn how to create translations, translate them with AI and connect them to the frontend using the API.
 - Custom fields
   - [Overview](backend/guides/custom-fields/overview.mdx) - Learn what the Littlebox custom fields are and how to add them to your content types.
   - [Image](backend/guides/custom-fields/image.mdx) - Add a single image or a gallery to any content type. Every image is cropped with zoom and saved as an optimized WebP file.
   - [Slug](backend/guides/custom-fields/slug.mdx) - Give every document a clean URL. The slug field builds it from the title and keeps it unique.
+- [Duplicate content](backend/guides/duplicate-content.mdx) - Copy all the content of the default language into another language in one action, translated with AI, with the relations pointing at the copies in that language.
 - E-commerce
   - [Overview](backend/guides/ecommerce/overview.mdx) - Turn on the e-commerce module, set its environment variables and give your team the right permissions.
   - [Settings](backend/guides/ecommerce/settings.mdx) - Configure the store, the storefront API, payments, billing, shipping, emails and scheduled jobs.
@@ -34,6 +27,13 @@
   - [Orders](backend/guides/ecommerce/orders.mdx) - Create, edit and follow orders through payments, shipments, invoices, returns and refunds.
   - [Promotions](backend/guides/ecommerce/promotions.mdx) - Create discount codes and automatic promotions with conditions, limits and gifts.
   - [Customer emails](backend/guides/ecommerce/emails.mdx) - See which emails the store sends to customers and when.
+- [Menus](backend/guides/menus.mdx) - Learn how to create dynamic menus and connect them to the frontend using the API.
+- [Page Attributes](backend/guides/page-attributes.mdx) - Learn how to use a page's attributes.
+- [Parameters](backend/guides/parameters.mdx) - Learn how to create parameters and connect them to the frontend using the API.
+- [Sitemap](backend/guides/sitemap.mdx) - Learn how to manage sitemaps.
+- [Slug](backend/guides/slug.mdx) - Learn how to create slugs and connect them to the frontend using the API.
+- [Tabs](backend/guides/tabs.mdx) - Learn how to organize the fields of a content type in tabs and how they are returned by the API.
+- [Translations](backend/guides/translations.mdx) - Learn how to create translations, translate them with AI and connect them to the frontend using the API.
 
 ## Frontend
 ### Get Started
@@ -42,13 +42,6 @@
 ### Guides
 - [Attributes](frontend/guides/attributes.mdx) - Learn how to use attributes to configure your pages.
 - [Cache](frontend/guides/cache.mdx) - Learn how the framework uses caching to optimize performance.
-- [Essentials](frontend/guides/essentials.mdx) - Understand the core structure and essential files of the frontend framework.
-- [Internationalization](frontend/guides/internationalization.mdx) - Learn how the framework handles multi-language support and connects with Strapi.
-- [Menu](frontend/guides/menu.mdx) - Learn how to integrate dynamic menus from Strapi into your frontend.
-- [Parameters](frontend/guides/parameters.mdx) - Learn how to access global configuration values in your frontend application.
-- [SEO](frontend/guides/seo.mdx) - Learn how to manage SEO metadata and structured data in the frontend framework.
-- [Slug](frontend/guides/slug.mdx) - Learn how to use slugs to connect URLs to your data.
-- [Templates](frontend/guides/templates.mdx) - Learn how to use templates to control page structure and data.
 - E-commerce
   - [Overview](frontend/guides/ecommerce/overview.mdx) - Learn how your storefront talks to the e-commerce module: the BFF, the headers, the sessions and the account modes.
   - [Build the BFF in Next.js](frontend/guides/ecommerce/bff.mdx) - Set up the server layer of your Next.js app that calls the storefront API.
@@ -61,6 +54,13 @@
   - [Customer accounts](frontend/guides/ecommerce/accounts.mdx) - Register, sign in and run the customer area.
   - [Errors and rate limits](frontend/guides/ecommerce/errors.mdx) - Handle every error code and rate limit of the storefront API.
   - [Go live checklist](frontend/guides/ecommerce/go-live.mdx) - Check everything before your store goes live.
+- [Essentials](frontend/guides/essentials.mdx) - Understand the core structure and essential files of the frontend framework.
+- [Internationalization](frontend/guides/internationalization.mdx) - Learn how the framework handles multi-language support and connects with Strapi.
+- [Menu](frontend/guides/menu.mdx) - Learn how to integrate dynamic menus from Strapi into your frontend.
+- [Parameters](frontend/guides/parameters.mdx) - Learn how to access global configuration values in your frontend application.
+- [SEO](frontend/guides/seo.mdx) - Learn how to manage SEO metadata and structured data in the frontend framework.
+- [Slug](frontend/guides/slug.mdx) - Learn how to use slugs to connect URLs to your data.
+- [Templates](frontend/guides/templates.mdx) - Learn how to use templates to control page structure and data.
 
 ## Hosting
 - [Plans](hosting/plans.mdx) - Premium Strapi and NextJS hosting for your business.

@@ -33,14 +33,6 @@
           {
             "group": "Guides",
             "pages": [
-              "backend/guides/duplicate-content",
-              "backend/guides/menus",
-              "backend/guides/page-attributes",
-              "backend/guides/parameters",
-              "backend/guides/sitemap",
-              "backend/guides/slug",
-              "backend/guides/tabs",
-              "backend/guides/translations",
               {
                 "group": "Custom fields",
                 "pages": [
@@ -49,6 +41,7 @@
                   "backend/guides/custom-fields/slug"
                 ]
               },
+              "backend/guides/duplicate-content",
               {
                 "group": "E-commerce",
                 "pages": [
@@ -60,7 +53,14 @@
                   "backend/guides/ecommerce/promotions",
                   "backend/guides/ecommerce/emails"
                 ]
-              }
+              },
+              "backend/guides/menus",
+              "backend/guides/page-attributes",
+              "backend/guides/parameters",
+              "backend/guides/sitemap",
+              "backend/guides/slug",
+              "backend/guides/tabs",
+              "backend/guides/translations"
             ]
           }
         ]
@@ -80,13 +80,6 @@
             "pages": [
               "frontend/guides/attributes",
               "frontend/guides/cache",
-              "frontend/guides/essentials",
-              "frontend/guides/internationalization",
-              "frontend/guides/menu",
-              "frontend/guides/parameters",
-              "frontend/guides/seo",
-              "frontend/guides/slug",
-              "frontend/guides/templates",
               {
                 "group": "E-commerce",
                 "pages": [
@@ -102,7 +95,14 @@
                   "frontend/guides/ecommerce/errors",
                   "frontend/guides/ecommerce/go-live"
                 ]
-              }
+              },
+              "frontend/guides/essentials",
+              "frontend/guides/internationalization",
+              "frontend/guides/menu",
+              "frontend/guides/parameters",
+              "frontend/guides/seo",
+              "frontend/guides/slug",
+              "frontend/guides/templates"
             ]
           }
         ]
