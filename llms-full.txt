@@ -372,9 +372,9 @@ content type, its title and the reason, so you can fix the document and run the 
   src="/images/backend-duplicate-report-failures.png"
 />
 
-In the example above, the translated SEO description of the "Homepage" is longer than the 160 characters the field
-allows, so Strapi refused to save it. Shorten the description in the default language, or create that version by
-hand, and run the duplication again with "Skip" to process only what is missing.
+In the example above, Strapi refused to save the "Homepage" because its SEO description was longer than the 160
+characters the field allows. Fix the cause in the default language, or create that version by hand, and run the
+duplication again with "Skip" to process only what is missing.
 
 The same list also shows notes, for example a relation left empty because the related document is outside the
 duplication or failed.
@@ -406,6 +406,11 @@ they don't need a copy.
 **Translated texts**\
 The same fields that [Translate with AI](/backend/guides/translations#translate-with-ai) translates: text, rich text
 and blocks. URLs and empty values are left as they are.
+
+Every translation respects the size of its field: the maximum length set in the Content-Type Builder, or 255
+characters for a short text field without one. The AI is told the limit and rewrites the text shorter when needed.
+If a translation is still too long, it is asked again once; if it still doesn't fit, that text keeps the original
+and the document counts as "Not translated".
 
 **Components and dynamic zones**\
 Copied with everything inside them.

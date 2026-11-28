@@ -40,13 +40,13 @@
 - [Introduction](frontend/introduction.mdx) - Welcome to the Littlebox Strapi Suite Frontend documentation.
 - [Installation](frontend/installation.mdx) - Learn how to install the Littlebox Strapi Suite Frontend.
 ### Guides
-- [Essentials](frontend/guides/essentials.mdx) - Understand the core structure and essential files of the frontend framework.
 - [Attributes](frontend/guides/attributes.mdx) - Learn how to use attributes to configure your pages.
 - [Cache](frontend/guides/cache.mdx) - Learn how the framework uses caching to optimize performance.
+- [Essentials](frontend/guides/essentials.mdx) - Understand the core structure and essential files of the frontend framework.
 - [Internationalization](frontend/guides/internationalization.mdx) - Learn how the framework handles multi-language support and connects with Strapi.
-- [SEO](frontend/guides/seo.mdx) - Learn how to manage SEO metadata and structured data in the frontend framework.
 - [Menu](frontend/guides/menu.mdx) - Learn how to integrate dynamic menus from Strapi into your frontend.
 - [Parameters](frontend/guides/parameters.mdx) - Learn how to access global configuration values in your frontend application.
+- [SEO](frontend/guides/seo.mdx) - Learn how to manage SEO metadata and structured data in the frontend framework.
 - [Slug](frontend/guides/slug.mdx) - Learn how to use slugs to connect URLs to your data.
 - [Templates](frontend/guides/templates.mdx) - Learn how to use templates to control page structure and data.
 - E-commerce

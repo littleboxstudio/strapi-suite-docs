@@ -78,13 +78,13 @@
           {
             "group": "Guides",
             "pages": [
-              "frontend/guides/essentials",
               "frontend/guides/attributes",
               "frontend/guides/cache",
+              "frontend/guides/essentials",
               "frontend/guides/internationalization",
-              "frontend/guides/seo",
               "frontend/guides/menu",
               "frontend/guides/parameters",
+              "frontend/guides/seo",
               "frontend/guides/slug",
               "frontend/guides/templates",
               {
