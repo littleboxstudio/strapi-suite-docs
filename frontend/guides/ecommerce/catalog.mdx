@@ -166,10 +166,15 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
   "available": true,
   "category": { "id": 4, "name": "T-Shirts", "slug": "t-shirts", "path": [{ "id": 1, "name": "Apparel", "slug": "apparel" }, { "id": 4, "name": "T-Shirts", "slug": "t-shirts" }] },
   "tags": [{ "id": 7, "name": "Organic" }],
+  "options": [
+    { "id": 3, "name": "Colour", "values": [{ "id": 10, "label": "Black" }, { "id": 11, "label": "White" }] },
+    { "id": 4, "name": "Size", "values": [{ "id": 12, "label": "M" }, { "id": 13, "label": "XL" }] }
+  ],
   "variants": [
     {
       "id": 31,
       "option": "Black / M",
+      "optionValueIds": [10, 12],
       "sku": "LSS-TEE-BLK-M",
       "price": 2500,
       "compareAtPrice": 3200,
@@ -180,6 +185,7 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
     {
       "id": 32,
       "option": "White / XL",
+      "optionValueIds": [11, 13],
       "sku": "LSS-TEE-WHT-XL",
       "price": 2900,
       "compareAtPrice": null,
@@ -193,6 +199,12 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
 
 - `description` is HTML that Strapi sanitizes on save against an allow list, so you can render it with `dangerouslySetInnerHTML`.
 - A variant without its own images carries the product images.
+- `options` lists the product options in the admin's order, with their values in the request locale (the default locale
+  when a translation is missing). Only values used by an active variant are listed. A product without options has
+  `options: []` and a single variant with `optionValueIds: []`.
+- `optionValueIds` holds the variant's values, one per option, in the order of `options`. Not every combination has a
+  variant: a combination without one is not for sale.
+- `option` is the variant text, the labels joined with " / ". Carts, orders and e-mails show it.
 - `slugs` holds the slug per locale. Use it for `hreflang` links and for the language switcher.
 - Use the variant `id` in the cart.
 
@@ -200,8 +212,7 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { getProduct } from "@/lib/store/catalog";
-import { formatMoney } from "@/lib/store/money";
-import AddToCart from "./add-to-cart";
+import VariantPicker from "./variant-picker";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -212,16 +223,80 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <main>
       <h1>{product.name}</h1>
       <div dangerouslySetInnerHTML={{ __html: product.description }} />
-      <ul>
-        {product.variants.map((variant) => (
-          <li key={variant.id}>
-            {variant.option} · {formatMoney(variant.price, locale)}
-            {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
-            <AddToCart variantId={variant.id} disabled={!variant.available} />
-          </li>
-        ))}
-      </ul>
+      <VariantPicker options={product.options} variants={product.variants} locale={locale} />
     </main>
+  );
+}
+```
+
+The picker shows one choice per option and finds the variant whose `optionValueIds` match the selection. A value that
+makes no available variant with the other choices is disabled.
+
+```tsx src/app/(store)/shop/products/[slug]/variant-picker.tsx
+"use client";
+
+import { useState } from "react";
+import { formatMoney } from "@/lib/store/money";
+import AddToCart from "./add-to-cart";
+
+type Option = { id: number; name: string; values: { id: number; label: string }[] };
+type Variant = {
+  id: number;
+  optionValueIds: number[];
+  price: number;
+  compareAtPrice: number | null;
+  available: boolean;
+};
+
+export default function VariantPicker({
+  options,
+  variants,
+  locale,
+}: {
+  options: Option[];
+  variants: Variant[];
+  locale: string;
+}) {
+  // Start from the first available variant (or the first one).
+  const initial = variants.find((v) => v.available) ?? variants[0];
+  const [selected, setSelected] = useState<number[]>(initial.optionValueIds);
+
+  const matches = (ids: number[]) =>
+    variants.find((v) => v.optionValueIds.every((id, i) => id === ids[i]));
+  const variant = matches(selected);
+
+  return (
+    <div>
+      {options.map((option, i) => (
+        <fieldset key={option.id}>
+          <legend>{option.name}</legend>
+          {option.values.map((value) => {
+            const next = selected.map((id, j) => (j === i ? value.id : id));
+            const candidate = matches(next);
+            return (
+              <button
+                key={value.id}
+                type="button"
+                aria-pressed={selected[i] === value.id}
+                disabled={!candidate?.available}
+                onClick={() => setSelected(next)}
+              >
+                {value.label}
+              </button>
+            );
+          })}
+        </fieldset>
+      ))}
+      {variant ? (
+        <p>
+          {formatMoney(variant.price, locale)}
+          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
+        </p>
+      ) : (
+        <p>This combination is not available.</p>
+      )}
+      <AddToCart variantId={variant?.id ?? 0} disabled={!variant?.available} />
+    </div>
   );
 }
 ```

@@ -332,9 +332,17 @@ export type ProductListItem = {
   tags: { id: number; name: string }[];
 };
 
+export type ProductOption = {
+  id: number;
+  name: string;
+  values: { id: number; label: string }[];
+};
+
 export type Variant = {
   id: number;
   option: string;
+  /** One value per option, in the order of `Product.options`. */
+  optionValueIds: number[];
   sku: string;
   price: number;
   compareAtPrice: number | null;
@@ -347,6 +355,7 @@ export type Product = Omit<ProductListItem, "image"> & {
   slugs: Record<string, string>;
   description: string;
   images: PublicImage[];
+  options: ProductOption[];
   variants: Variant[];
 };
 

@@ -1,6 +1,6 @@
 ---
 title: "Catalog"
-description: "Create products and variants and organize them in categories, collections and tags."
+description: "Create products with options and variants, duplicate them, and organize them in categories, collections and tags."
 ---
 
 ## Products
@@ -19,33 +19,100 @@ stock" badge means more units were sold than you had.
 other languages are optional: when you leave one empty, the store uses the default language.\
 **Step 3**: In "Product organization", choose the "Category", add the product to manual "Collections" and type the
 "Tags". Press Enter or a comma to add a tag. New tags are created when you save.\
-**Step 4**: Click "Save". You can add images only after the first save.
+**Step 4**: Click "Save". You can add images only after the first save. Then add the [options](#options-and-values)
+and the [variants](#variants).
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/backend-ecommerce-product-edit.png"
 />
 
 **Translate with AI**\
-Fills in the empty languages of the product with an AI translation. Review the result and save. It uses the OpenAI key
+Fills in the empty languages of the product, its option names and its values with an AI translation. Review the
+result and save. It uses the OpenAI key
 of the [Translations](/backend/guides/translations#translate-with-ai) module.
 
 **Gallery**\
 Click "Add image", drop an image or select it from your computer. Any image up to 15 MB works. You can crop it, and it
 is saved as WebP. Drag the images to change their order. Open an image to "Set as cover" or "Delete" it.
 
-### Variants
-A variant is a version of the product that the customer buys, for example a size or a color. Every product needs at
-least one variant to be sold.
+### Options and values
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-options.png"
+/>
 
+Options are the choices the customer makes, for example "Colour" and "Size". Each option has values, for example Black
+and White, or M and L. Every variant is one combination of values (Black / M), and you choose which combinations you
+sell: not every combination needs a variant. A product without options has a single variant.
+
+**Step 1**: In "Options", click "Add option".\
+**Step 2**: Fill in the "Option name".\
+**Step 3**: Click "Add value" to open a new row and type the value. Press Enter to add the next one.\
+**Step 4**: Click "Confirm", then save the product.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-option-edit.png"
+/>
+
+**Edit an option**\
+Click "Edit" to rename the option, add values or change their order. Pick the "Language" to translate the option name
+and its values: an empty translation uses the default language. Nothing changes on the product until you click
+"Confirm" and save it.
+
+**Order**\
+Drag the rows by their handle. The order of the options sets the order of the columns in "Variants" and of the text
+of each variant, for example "Black / M". The order of the values is the order the storefront shows.
+
+**Delete a value or an option**\
+Click the trash icon of a value, or "Delete" on an option, and confirm. The variants that use the value are removed with
+it, and the confirmation lists their SKUs. Deleting an option removes its column: when two variants end up with the
+same combination, the first one stays and the others are removed. A value or an option that is already in an order, in
+any state, cannot be deleted: disable its variants instead.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '342px' }}
+  src="/images/backend-ecommerce-product-value-blocked.png"
+/>
+
+**Combinations**\
+Under the table you see how many combinations the options make. A product can have up to 2,000 variants. Above that, an
+orange notice explains that only the first 2,000 combinations can become variants. It never stops you from adding
+options or values.
+
+<Note>
+  Products created before options existed got one option, "Option", whose values are the texts of their variants. The
+  texts of the variants, and so orders, invoices and e-mails, stay the same. Rename the option and its values when you
+  want.
+</Note>
+
+### Variants
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-variants.png"
+/>
+
+A variant is the version of the product that the customer buys, for example Black / M. Every product needs at least one
+variant to be sold. The table has one column per option, and shows 50 variants per page.
+
+**Add variant**\
 **Step 1**: In "Variants", click "Add variant".\
-**Step 2**: Fill in the fields and click "Confirm".\
+**Step 2**: Choose a value for each option, fill in the fields and click "Confirm". The same combination cannot be used
+twice.\
 **Step 3**: Save the product.
 
-**Option**\
-The name of the variant, for example Black, M or 500 ml.
+**Generate variants**\
+Creates a variant for every combination that does not have one yet, up to 2,000 variants. Each new variant gets a
+suggested SKU, the price, VAT and dimensions of the first variant, and a stock of 0. Review them, delete the ones you do
+not sell, and save the product. "Add variant" and "Generate variants" are disabled at 2,000 variants.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '676px' }}
+  src="/images/backend-ecommerce-product-variant-edit.png"
+/>
+
+**Option values**\
+One field per option. The text of the variant, for example "Black / M", is made from these values in each language.
 
 **SKU**\
-The stock keeping unit: a unique code for the variant, for example `MUG-BLU`.
+The stock keeping unit: a unique code for the variant, for example `MUG-BLU`. Two products cannot use the same SKU.
 
 **Current stock**\
 The quantity you have now. It is applied when you save the product. The stock goes down when an order is placed and
@@ -66,8 +133,29 @@ The weight sets the shipping price. The dimensions describe the package size.
 **Gallery**\
 Images of this variant. An empty gallery uses the product gallery.
 
-**Active**\
-Whether the variant is sold.
+**Disable** and **Enable**\
+Whether the variant is sold. The change is saved at once.
+
+### Duplicate a product
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '342px' }}
+  src="/images/backend-ecommerce-product-duplicate.png"
+/>
+
+Click "Duplicate" at the top of the product and confirm. The copy opens right away, with "(copy)" at the end of its name
+in every language. It has:
+- the same texts, category, tags and manual collections;
+- the same options, values and variants, with the same prices, VAT, dimensions and state;
+- copies of the product and variant images (new files, so deleting the copy keeps the original images).
+
+The copy differs in a few things:
+- **Disabled**: it is not sold until you click "Enable".
+- **New slug**: generated from the new name.
+- **New SKUs**: each one ends in `-COPY`, then `-COPY-2`, `-COPY-3` and so on.
+- **No stock**: stock is physical, so it is never copied.
+- **Automated collections**: the copy joins them when you enable it, if it meets their conditions.
+
+The copy is made from the saved product: save your changes first.
 
 ### Enable, disable and delete
 - **Disable** a product or a variant to stop selling it. The store no longer shows it, and existing orders keep it.

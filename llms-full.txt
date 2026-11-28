@@ -706,8 +706,9 @@ Only for content types with Draft & Publish:
 
 **Include e-commerce translations**\
 Shows only while the [e-commerce module](/backend/guides/ecommerce/overview) is on. It also duplicates the
-translations of products, variants, categories, collections and tags (name, slug, descriptions and SEO fields),
-and the e-mail templates customized in the default language. "Skip" and "Replace" work the same way for them.
+translations of products, option names, option values, categories, collections and tags (name, slug, descriptions
+and SEO fields), and the e-mail templates customized in the default language. "Skip" and "Replace" work the same way
+for them. The text of each variant, for example "Preto / M", is made again from the translated values.
 
 **Step 5**: Check the summary and click "Confirm".
 
@@ -1386,7 +1387,7 @@ run). Click "Refresh" to update it.
 
 ---
 title: "Catalog"
-description: "Create products and variants and organize them in categories, collections and tags."
+description: "Create products with options and variants, duplicate them, and organize them in categories, collections and tags."
 ---
 
 ## Products
@@ -1405,33 +1406,100 @@ stock" badge means more units were sold than you had.
 other languages are optional: when you leave one empty, the store uses the default language.\
 **Step 3**: In "Product organization", choose the "Category", add the product to manual "Collections" and type the
 "Tags". Press Enter or a comma to add a tag. New tags are created when you save.\
-**Step 4**: Click "Save". You can add images only after the first save.
+**Step 4**: Click "Save". You can add images only after the first save. Then add the [options](#options-and-values)
+and the [variants](#variants).
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/backend-ecommerce-product-edit.png"
 />
 
 **Translate with AI**\
-Fills in the empty languages of the product with an AI translation. Review the result and save. It uses the OpenAI key
+Fills in the empty languages of the product, its option names and its values with an AI translation. Review the
+result and save. It uses the OpenAI key
 of the [Translations](/backend/guides/translations#translate-with-ai) module.
 
 **Gallery**\
 Click "Add image", drop an image or select it from your computer. Any image up to 15 MB works. You can crop it, and it
 is saved as WebP. Drag the images to change their order. Open an image to "Set as cover" or "Delete" it.
 
-### Variants
-A variant is a version of the product that the customer buys, for example a size or a color. Every product needs at
-least one variant to be sold.
+### Options and values
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-options.png"
+/>
 
+Options are the choices the customer makes, for example "Colour" and "Size". Each option has values, for example Black
+and White, or M and L. Every variant is one combination of values (Black / M), and you choose which combinations you
+sell: not every combination needs a variant. A product without options has a single variant.
+
+**Step 1**: In "Options", click "Add option".\
+**Step 2**: Fill in the "Option name".\
+**Step 3**: Click "Add value" to open a new row and type the value. Press Enter to add the next one.\
+**Step 4**: Click "Confirm", then save the product.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-option-edit.png"
+/>
+
+**Edit an option**\
+Click "Edit" to rename the option, add values or change their order. Pick the "Language" to translate the option name
+and its values: an empty translation uses the default language. Nothing changes on the product until you click
+"Confirm" and save it.
+
+**Order**\
+Drag the rows by their handle. The order of the options sets the order of the columns in "Variants" and of the text
+of each variant, for example "Black / M". The order of the values is the order the storefront shows.
+
+**Delete a value or an option**\
+Click the trash icon of a value, or "Delete" on an option, and confirm. The variants that use the value are removed with
+it, and the confirmation lists their SKUs. Deleting an option removes its column: when two variants end up with the
+same combination, the first one stays and the others are removed. A value or an option that is already in an order, in
+any state, cannot be deleted: disable its variants instead.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '342px' }}
+  src="/images/backend-ecommerce-product-value-blocked.png"
+/>
+
+**Combinations**\
+Under the table you see how many combinations the options make. A product can have up to 2,000 variants. Above that, an
+orange notice explains that only the first 2,000 combinations can become variants. It never stops you from adding
+options or values.
+
+<Note>
+  Products created before options existed got one option, "Option", whose values are the texts of their variants. The
+  texts of the variants, and so orders, invoices and e-mails, stay the same. Rename the option and its values when you
+  want.
+</Note>
+
+### Variants
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-variants.png"
+/>
+
+A variant is the version of the product that the customer buys, for example Black / M. Every product needs at least one
+variant to be sold. The table has one column per option, and shows 50 variants per page.
+
+**Add variant**\
 **Step 1**: In "Variants", click "Add variant".\
-**Step 2**: Fill in the fields and click "Confirm".\
+**Step 2**: Choose a value for each option, fill in the fields and click "Confirm". The same combination cannot be used
+twice.\
 **Step 3**: Save the product.
 
-**Option**\
-The name of the variant, for example Black, M or 500 ml.
+**Generate variants**\
+Creates a variant for every combination that does not have one yet, up to 2,000 variants. Each new variant gets a
+suggested SKU, the price, VAT and dimensions of the first variant, and a stock of 0. Review them, delete the ones you do
+not sell, and save the product. "Add variant" and "Generate variants" are disabled at 2,000 variants.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '676px' }}
+  src="/images/backend-ecommerce-product-variant-edit.png"
+/>
+
+**Option values**\
+One field per option. The text of the variant, for example "Black / M", is made from these values in each language.
 
 **SKU**\
-The stock keeping unit: a unique code for the variant, for example `MUG-BLU`.
+The stock keeping unit: a unique code for the variant, for example `MUG-BLU`. Two products cannot use the same SKU.
 
 **Current stock**\
 The quantity you have now. It is applied when you save the product. The stock goes down when an order is placed and
@@ -1452,8 +1520,29 @@ The weight sets the shipping price. The dimensions describe the package size.
 **Gallery**\
 Images of this variant. An empty gallery uses the product gallery.
 
-**Active**\
-Whether the variant is sold.
+**Disable** and **Enable**\
+Whether the variant is sold. The change is saved at once.
+
+### Duplicate a product
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '342px' }}
+  src="/images/backend-ecommerce-product-duplicate.png"
+/>
+
+Click "Duplicate" at the top of the product and confirm. The copy opens right away, with "(copy)" at the end of its name
+in every language. It has:
+- the same texts, category, tags and manual collections;
+- the same options, values and variants, with the same prices, VAT, dimensions and state;
+- copies of the product and variant images (new files, so deleting the copy keeps the original images).
+
+The copy differs in a few things:
+- **Disabled**: it is not sold until you click "Enable".
+- **New slug**: generated from the new name.
+- **New SKUs**: each one ends in `-COPY`, then `-COPY-2`, `-COPY-3` and so on.
+- **No stock**: stock is physical, so it is never copied.
+- **Automated collections**: the copy joins them when you enable it, if it meets their conditions.
+
+The copy is made from the saved product: save your changes first.
 
 ### Enable, disable and delete
 - **Disable** a product or a variant to stop selling it. The store no longer shows it, and existing orders keep it.
@@ -3811,9 +3900,17 @@ export type ProductListItem = {
   tags: { id: number; name: string }[];
 };
 
+export type ProductOption = {
+  id: number;
+  name: string;
+  values: { id: number; label: string }[];
+};
+
 export type Variant = {
   id: number;
   option: string;
+  /** One value per option, in the order of `Product.options`. */
+  optionValueIds: number[];
   sku: string;
   price: number;
   compareAtPrice: number | null;
@@ -3826,6 +3923,7 @@ export type Product = Omit<ProductListItem, "image"> & {
   slugs: Record<string, string>;
   description: string;
   images: PublicImage[];
+  options: ProductOption[];
   variants: Variant[];
 };
 
@@ -4150,10 +4248,15 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
   "available": true,
   "category": { "id": 4, "name": "T-Shirts", "slug": "t-shirts", "path": [{ "id": 1, "name": "Apparel", "slug": "apparel" }, { "id": 4, "name": "T-Shirts", "slug": "t-shirts" }] },
   "tags": [{ "id": 7, "name": "Organic" }],
+  "options": [
+    { "id": 3, "name": "Colour", "values": [{ "id": 10, "label": "Black" }, { "id": 11, "label": "White" }] },
+    { "id": 4, "name": "Size", "values": [{ "id": 12, "label": "M" }, { "id": 13, "label": "XL" }] }
+  ],
   "variants": [
     {
       "id": 31,
       "option": "Black / M",
+      "optionValueIds": [10, 12],
       "sku": "LSS-TEE-BLK-M",
       "price": 2500,
       "compareAtPrice": 3200,
@@ -4164,6 +4267,7 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
     {
       "id": 32,
       "option": "White / XL",
+      "optionValueIds": [11, 13],
       "sku": "LSS-TEE-WHT-XL",
       "price": 2900,
       "compareAtPrice": null,
@@ -4177,6 +4281,12 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
 
 - `description` is HTML that Strapi sanitizes on save against an allow list, so you can render it with `dangerouslySetInnerHTML`.
 - A variant without its own images carries the product images.
+- `options` lists the product options in the admin's order, with their values in the request locale (the default locale
+  when a translation is missing). Only values used by an active variant are listed. A product without options has
+  `options: []` and a single variant with `optionValueIds: []`.
+- `optionValueIds` holds the variant's values, one per option, in the order of `options`. Not every combination has a
+  variant: a combination without one is not for sale.
+- `option` is the variant text, the labels joined with " / ". Carts, orders and e-mails show it.
 - `slugs` holds the slug per locale. Use it for `hreflang` links and for the language switcher.
 - Use the variant `id` in the cart.
 
@@ -4184,8 +4294,7 @@ Strapi looks the slug up in the request locale, then in the default locale. An u
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { getProduct } from "@/lib/store/catalog";
-import { formatMoney } from "@/lib/store/money";
-import AddToCart from "./add-to-cart";
+import VariantPicker from "./variant-picker";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -4196,16 +4305,80 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <main>
       <h1>{product.name}</h1>
       <div dangerouslySetInnerHTML={{ __html: product.description }} />
-      <ul>
-        {product.variants.map((variant) => (
-          <li key={variant.id}>
-            {variant.option} · {formatMoney(variant.price, locale)}
-            {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
-            <AddToCart variantId={variant.id} disabled={!variant.available} />
-          </li>
-        ))}
-      </ul>
+      <VariantPicker options={product.options} variants={product.variants} locale={locale} />
     </main>
+  );
+}
+```
+
+The picker shows one choice per option and finds the variant whose `optionValueIds` match the selection. A value that
+makes no available variant with the other choices is disabled.
+
+```tsx src/app/(store)/shop/products/[slug]/variant-picker.tsx
+"use client";
+
+import { useState } from "react";
+import { formatMoney } from "@/lib/store/money";
+import AddToCart from "./add-to-cart";
+
+type Option = { id: number; name: string; values: { id: number; label: string }[] };
+type Variant = {
+  id: number;
+  optionValueIds: number[];
+  price: number;
+  compareAtPrice: number | null;
+  available: boolean;
+};
+
+export default function VariantPicker({
+  options,
+  variants,
+  locale,
+}: {
+  options: Option[];
+  variants: Variant[];
+  locale: string;
+}) {
+  // Start from the first available variant (or the first one).
+  const initial = variants.find((v) => v.available) ?? variants[0];
+  const [selected, setSelected] = useState<number[]>(initial.optionValueIds);
+
+  const matches = (ids: number[]) =>
+    variants.find((v) => v.optionValueIds.every((id, i) => id === ids[i]));
+  const variant = matches(selected);
+
+  return (
+    <div>
+      {options.map((option, i) => (
+        <fieldset key={option.id}>
+          <legend>{option.name}</legend>
+          {option.values.map((value) => {
+            const next = selected.map((id, j) => (j === i ? value.id : id));
+            const candidate = matches(next);
+            return (
+              <button
+                key={value.id}
+                type="button"
+                aria-pressed={selected[i] === value.id}
+                disabled={!candidate?.available}
+                onClick={() => setSelected(next)}
+              >
+                {value.label}
+              </button>
+            );
+          })}
+        </fieldset>
+      ))}
+      {variant ? (
+        <p>
+          {formatMoney(variant.price, locale)}
+          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
+        </p>
+      ) : (
+        <p>This combination is not available.</p>
+      )}
+      <AddToCart variantId={variant?.id ?? 0} disabled={!variant?.available} />
+    </div>
   );
 }
 ```

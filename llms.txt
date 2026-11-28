@@ -22,7 +22,7 @@
 - E-commerce
   - [Overview](backend/guides/ecommerce/overview.mdx) - Turn on the e-commerce module, set its environment variables and give your team the right permissions.
   - [Settings](backend/guides/ecommerce/settings.mdx) - Configure the store, the storefront API, payments, billing, shipping, emails and scheduled jobs.
-  - [Catalog](backend/guides/ecommerce/catalog.mdx) - Create products and variants and organize them in categories, collections and tags.
+  - [Catalog](backend/guides/ecommerce/catalog.mdx) - Create products with options and variants, duplicate them, and organize them in categories, collections and tags.
   - [Customers](backend/guides/ecommerce/customers.mdx) - Manage customer records, store credit, blocked customers, passwords and the activity log.
   - [Orders](backend/guides/ecommerce/orders.mdx) - Create, edit and follow orders through payments, shipments, invoices, returns and refunds.
   - [Promotions](backend/guides/ecommerce/promotions.mdx) - Create discount codes and automatic promotions with conditions, limits and gifts.
