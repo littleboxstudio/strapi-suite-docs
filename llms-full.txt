@@ -1103,17 +1103,6 @@ For example, the default "Account verification" template links to
 `{{store.url}}/account/verify-email?token={{token}}`. Change the path if your storefront uses another one.
 </Note>
 
-### Markets
-The countries and regions where the store sells. Shipping methods and carriers choose among them.
-
-- Choose a country in "Choose a market" and click "Add".
-- Click "Add all countries" to add every country at once, or "Remove all" to start over.
-- Remove one country with the remove button on its row.
-
-The default market is Portugal. Adding "Portugal - Islands" moves the postal codes that start with 9 (Azores and
-Madeira) to that market. Give your shipping methods prices for it, or the islands have no shipping. You cannot remove
-a country that a shipping method still uses: the page lists those methods.
-
 ## API
 <img
   style={{ borderRadius: '0.5rem' }}
@@ -1240,8 +1229,38 @@ Click "Edit credentials" to go back to the first step.
   src="/images/backend-ecommerce-settings-shipping.png"
 />
 
-The Shipping tab lists the carriers. Each one serves some of your [markets](#markets) and prices its delivery by
-market and order weight. At checkout, the customer sees every active option that serves the address and the weight.
+The Shipping tab starts with the [shipping zones](#shipping-zones), then lists the carriers. Each one serves some of
+your shipping countries and prices its delivery by country (or zone) and order weight. At checkout, the customer sees
+every active option that serves the address and the weight.
+
+### Shipping zones
+The countries the store ships to and, when a part of a country needs its own price or availability, its zones (for
+example Madeira, the Azores or the Canary Islands). In the "Shipping zones" card, click "Configure".
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-shipping-zones.png"
+/>
+
+**Step 1**: Choose a country in "Choose a country" and click "Add".\
+**Step 2**: For a country that needs zones, click "Add zone" on its row, tick the zones and click "Apply". The "Zones"
+column shows how many zones the country has.\
+**Step 3**: Save.
+
+- The zones come from a fixed list per country: Portugal (Mainland, Madeira, Azores), Spain (Mainland, Balearic
+  Islands, Canary Islands, Ceuta, Melilla), Italy (Mainland, Sicily, Sardinia), France (Mainland, Corsica), United
+  Kingdom (Great Britain, Northern Ireland) and the United States (states and territories). Other countries have no
+  zones: "Add zone" is off and they are always priced as a whole.
+- "Disable" stops shipping to a country without losing its prices; "Enable" turns it back on. "Delete" removes it.
+- With more than one country, a search field above the table finds a country by name.
+- Customers only choose the country. Strapi finds the zone from the postal code of the address.
+- You cannot remove a country or a zone that a shipping method still uses: the window lists those methods.
+
+<Note>
+A country with zones is priced per zone, without a rate for the whole country. Choose every zone you ship to: an
+address in a zone you did not choose gets no shipping. For example, give Portugal the Mainland zone too when it has
+Madeira and the Azores.
+</Note>
 
 ### Manual shipping
 Delivery options you handle yourself, such as regular mail or a courier you book by hand.
@@ -1250,18 +1269,21 @@ Delivery options you handle yourself, such as regular mail or a courier you book
 **Step 2**: Pick the "Language" and type the "Name" the customers see, for example "Standard delivery". Fill in
 every language of the store, or leave the others empty to use the default language.\
 **Step 3**: Choose the "VAT" rate of the shipping, or "Other" to type another rate.\
-**Step 4**: Click "Add markets" and choose the markets this method serves, or click "Add all markets".\
-**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)", with the
+**Step 4**: Click "Add countries" and choose the countries this method serves, or click "Add all countries".\
+**Step 5**: For each country, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)", with the
 sign of the store currency. Prices include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
 cannot use this method.\
-**Step 6**: To use the same ranges everywhere, click "Fill all markets" and then "Apply to all markets".\
-**Step 7**: Save.
+**Step 6**: A country with zones has no ranges of its own: each zone has its own. Choose "Specific rate" and add its
+ranges, or "Not available here" when the method does not deliver there.\
+**Step 7**: To use the same ranges everywhere, click "Fill all countries" and then "Apply to all countries". In a
+country with zones, this fills every zone with a specific rate.\
+**Step 8**: Save.
 
 The table lists every method with its name, VAT and status. Use "Edit", "Enable", "Disable" and "Delete". You cannot
 delete a method that orders already used: disable it instead.
 
 ### DPD Portugal
-Home delivery (DPD Express) and pickup points (DPD Pickup), priced per market and order weight. The module creates the
+Home delivery (DPD Express) and pickup points (DPD Pickup), priced per country (or zone) and order weight. The module creates the
 shipment at DPD, which returns the tracking code and the label.
 
 In Configure, fill in the fields DPD gives you:
@@ -1274,12 +1296,13 @@ In Configure, fill in the fields DPD gives you:
   **Sender: email**: the address DPD collects the parcels from.
 
 Below the card, the services table lists "DPD Express (home delivery)" and "DPD Pickup (pickup points)". Click "Edit"
-on a service to set the "Name shown to customers", the VAT, the markets and the weight ranges, as for a manual method.
+on a service to set the "Name shown to customers", the VAT, the countries and the weight ranges (per zone in a country
+with zones), as for a manual method. DPD Pickup serves Portugal only.
 Then "Enable" it. When both services are off, DPD Portugal is deactivated.
 
 ### CTT Expresso Portugal
 Creates shipments and tracking codes with CTT Expresso Portugal. In Configure, fill in the "Client ID", "Contract number",
-"Username" and "Password", and choose the "Markets served". The price comes from the CTT quote, not from weight ranges.
+"Username" and "Password", and choose the "Countries served". The price comes from the CTT quote, not from weight ranges.
 
 <Warning>
 The CTT Expresso Portugal integration is not finished yet: it is listed so you can prepare the credentials, but it cannot quote
@@ -1291,12 +1314,16 @@ Customers collect their orders at one of your stores. It needs no credentials.
 
 **Step 1**: In the "Store pickup" card, click "Configure".\
 **Step 2**: Set the name customers see and the VAT rate.\
-**Step 3**: Add the markets where customers can collect their orders, each with its weight ranges.\
-**Step 4**: In each market, click "Add store" and fill in the "Name", "Address", "Address line 2", "Postal code" and
-"City". The postal code must belong to that market. You can add up to 100 stores per market.\
-**Step 5**: Save and enable Store pickup.
+**Step 3**: Add the countries where customers can collect their orders.\
+**Step 4**: In a country without zones, add its weight ranges, then click "Add store" and fill in the "Name", "Address",
+"Address line 2", "Postal code" and "City". You can add up to 100 stores per country.\
+**Step 5**: In a country with zones, each zone has its own ranges and its own stores: click "Add store" inside the zone,
+then fill in the zone's ranges. The store's postal code must belong to that zone. A zone without stores shows "This
+zone has no store pickup" and is not offered.\
+**Step 6**: Save and enable Store pickup.
 
-A market is only offered when it has prices and at least one store. When you ship a store pickup order, the customer
+A country (or zone) is only offered when it has prices and at least one store, and a store is only offered to addresses
+in its own zone. When you ship a store pickup order, the customer
 receives the "Ready for pickup" e-mail with the store address.
 
 ## Email service
@@ -3371,7 +3398,7 @@ This guide shows you how to build a full online store on top of the e-commerce m
 
 <Note>
   This guide covers the frontend only. Read the [backend e-commerce guide](/backend/guides/ecommerce/overview) to activate the
-  module and to set up products, markets, shipping methods, promotions, Stripe, email and customer accounts in the
+  module and to set up products, shipping countries, shipping methods, promotions, Stripe, email and customer accounts in the
   admin panel.
 </Note>
 
@@ -3436,9 +3463,9 @@ Check the items below in the admin panel. The [backend e-commerce guide](/backen
     URLs and every account email link use it. Without it, payment links answer `503 STOREFRONT_URL_MISSING` and
     account emails are not sent.
   </Step>
-  <Step title="Choose the markets and shipping methods">
-    The store ships only to its markets (**Settings → General**). Each shipping method or carrier serves some of
-    them.
+  <Step title="Choose the shipping countries and methods">
+    The store ships only to its shipping countries (**Settings → Shipping → Shipping zones**). Each shipping method
+    or carrier serves some of them.
   </Step>
   <Step title="Set up Stripe and email">
     Configure Stripe (payments) and Resend (emails) in the module settings. Add the Stripe webhook in your Stripe
@@ -4078,6 +4105,8 @@ export type Quote = {
   currency: string;
   shippingOptions: ShippingOption[] | null;
   selectedShipping: ShippingOption | null;
+  /** Set when a method priced per zone needs a valid postal code. */
+  shippingHint: "POSTAL_CODE_REQUIRED" | "POSTAL_CODE_INVALID" | null;
 };
 
 export type PaymentResult = "PAID" | "PROCESSING" | "UNPAID" | "CANCELLED";
@@ -4617,7 +4646,8 @@ Unknown fields are ignored.
     { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null },
     { "providerId": "dpd-portugal", "serviceId": "PICKUP", "name": "DPD Pickup", "price": 390, "estimatedDays": 2, "requiresPickupPoint": true }
   ],
-  "selectedShipping": { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null }
+  "selectedShipping": { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null },
+  "shippingHint": null
 }
 ```
 
@@ -4634,6 +4664,7 @@ How to read the quote:
 | `totals.total` | What the customer pays, before store credit. Send this value as `expectedTotal` when you place the order. |
 | `shippingOptions` | `null` without a `destination`. `[]` when the store does not ship there. Otherwise the options sorted by price. |
 | `selectedShipping` | The chosen option, priced for this cart, or `null`. |
+| `shippingHint` | `POSTAL_CODE_REQUIRED` or `POSTAL_CODE_INVALID` when a method priced per zone was left out for lack of a valid postal code: ask for it and quote again. `null` otherwise. See [Shipping](/frontend/guides/ecommerce/shipping). |
 
 Errors: `400` with a field code (`required`, `invalid`, `too_many`, `too_long`, `invalid_country`, `invalid_email`, `invalid_locale`); `400 VARIANT_UNAVAILABLE` on `lines.<i>.variantId` (unknown or inactive variant); `400 INSUFFICIENT_STOCK` on `lines.<i>.quantity`; `400 SHIPPING_UNAVAILABLE` on `shipping` (the method does not serve the destination or cannot take the cart); `401 SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`; `429 RATE_LIMITED`.
 
@@ -4816,27 +4847,39 @@ export default async function CartPage() {
 
 ---
 title: "Shipping"
-description: "List the store markets, quote shipping methods, pickup points and store pickup."
+description: "List the shipping countries, quote shipping methods, pickup points and store pickup."
 ---
 
-## Markets and Destinations
+## Countries, Zones and Destinations
 
-The store sells only to its **markets** (Settings → General). A manual shipping method has weight brackets per market. A carrier such as CTT or DPD gets its price from the carrier API. Strapi offers a method only when the cart weight (each variant's weight times its quantity) fits its brackets for the destination.
+The store ships only to its **shipping countries** (Settings → Shipping → Shipping zones). A country can have
+**zones** (for example Madeira, the Azores or the Canary Islands), each with its own prices. A manual shipping method
+has weight brackets per country, or per zone in a country with zones. A carrier such as CTT gets its price from the
+carrier API. Strapi offers a method only when the cart weight (each variant's weight times its quantity) fits its
+brackets for the destination.
 
-- Send a `destination` in the quote to get `shippingOptions`. Ask for the country first, and for the postal code too when you can: some markets depend on it.
-- A country outside the markets, or one no method serves, returns `shippingOptions: []`. That is not an error: tell the customer the store does not ship there.
-- With a `shippingMethod` set, a country outside the markets answers `400 invalid_country` on `shipping.country`, and a method that does not serve the destination answers `400 SHIPPING_UNAVAILABLE`.
-- `PT-ISL` (Portugal islands: Azores and Madeira, postal codes starting with `9`) is a market, never an address country. Keep `country: "PT"` in addresses and destinations, and always send `destination.postalCode` for Portugal so Strapi finds the right market and price.
+- Send a `destination` in the quote to get `shippingOptions`. Ask for the country first, and for the postal code too
+  when you can.
+- Zones are never sent nor shown. The customer chooses a country and types the address; Strapi finds the zone from
+  the postal code. Keep `country: "PT"` for Madeira and the Azores, and `ES` for the Canary Islands.
+- When a method is priced per zone and the postal code is missing or not valid for the country, that method is left
+  out and the quote's `shippingHint` is `POSTAL_CODE_REQUIRED` or `POSTAL_CODE_INVALID`. Ask the customer for the
+  postal code and quote again. Otherwise `shippingHint` is `null`.
+- A country outside the shipping countries, or one no method serves, returns `shippingOptions: []`. That is not an
+  error: tell the customer the store does not ship there.
+- With a `shippingMethod` set, a country outside the shipping countries answers `400 invalid_country` on
+  `shipping.country`, and a method that does not serve the destination answers `400 SHIPPING_UNAVAILABLE`.
 - A carrier that fails or times out simply leaves its options out of the list.
 
-Use [List Markets](#list-markets) to build the country list of your checkout from the admin settings.
+Use [List Shipping Countries](#list-shipping-countries) to build the country list of your checkout from the admin
+settings.
 
-## List Markets
+## List Shipping Countries
 
-`GET /markets?locale=`
+`GET /shipping/countries?locale=`
 
-Returns the store markets and the address countries, so your checkout offers exactly the destinations set in the
-admin. It needs only the API token: no session. Rate limit: `catalog`, 600 requests per minute per client IP.
+Returns the active shipping countries, so your checkout offers exactly the destinations set in the admin. It needs only
+the API token: no session. Rate limit: `catalog`, 600 requests per minute per client IP.
 
 | Query | Description |
 |---|---|
@@ -4848,28 +4891,21 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
     { "code": "PT", "name": "Portugal", "shipping": true },
     { "code": "ES", "name": "Spain", "shipping": false }
   ],
-  "markets": [
-    { "code": "PT", "country": "PT", "shipping": true },
-    { "code": "PT-ISL", "country": "PT", "shipping": true },
-    { "code": "ES", "country": "ES", "shipping": false }
-  ],
   "currency": "EUR"
 }
 ```
 
-- `countries` lists each address country once, named in `locale` and sorted by name. Use it for the country field of
-  the addresses and of the quote `destination`.
-- `markets` lists the markets in the admin's order. `country` is the address country of the market: `PT-ISL` is
-  `PT`.
-- `shipping` is `true` when at least one active shipping method serves the market: a manual method with weight brackets
-  for it, or an active carrier that serves it. A country is `true` when any of its markets is. The cart weight still
-  decides which options a quote returns.
+- `countries` lists each active shipping country once, named in `locale` and sorted by name. Use it for the country
+  field of the addresses and of the quote `destination`. Zones never appear.
+- `shipping` is `true` when at least one active shipping method may serve the country: a manual method with weight
+  brackets for it (or for one of its zones), or an active carrier that serves it. The cart weight and the postal code
+  still decide which options a quote returns.
 - `currency` is the store currency (ISO 4217): the one product prices, quotes and new orders are in. Read it once
   to format prices before the first quote.
 - Show only the countries with `shipping: true` in the shipping address. A country with `shipping: false` is still a
-  store market, so you can keep it for billing addresses.
+  shipping country, so you can keep it for billing addresses.
 
-```ts src/lib/store/markets.ts
+```ts src/lib/store/shippingCountries.ts
 import "server-only";
 import { cache } from "react";
 import { storeFetch } from "./client";
@@ -4877,10 +4913,9 @@ import { storeFetch } from "./client";
 const revalidate = Number(process.env.REQUEST_REVALIDATE ?? 60);
 
 export type StoreCountry = { code: string; name: string; shipping: boolean };
-export type StoreMarket = { code: string; country: string; shipping: boolean };
 
-export const getMarkets = cache((locale: string) =>
-  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[]; currency: string }>("/markets", {
+export const getShippingCountries = cache((locale: string) =>
+  storeFetch<{ countries: StoreCountry[]; currency: string }>("/shipping/countries", {
     query: { locale },
     revalidate,
   }),
@@ -4888,14 +4923,14 @@ export const getMarkets = cache((locale: string) =>
 
 /** The countries the checkout can ship to, for the shipping address select. */
 export async function shippingCountries(locale: string): Promise<StoreCountry[]> {
-  const { countries } = await getMarkets(locale);
+  const { countries } = await getShippingCountries(locale);
   return countries.filter((country) => country.shipping);
 }
 ```
 
 <Note>
-  The answer changes only when the admin edits the markets, the shipping methods or the currency, so caching it with
-  `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
+  The answer changes only when the admin edits the shipping countries, the shipping methods or the currency, so
+  caching it with `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
 </Note>
 
 ## Choose a Shipping Method
@@ -4911,7 +4946,7 @@ Every listed price is the price the order is charged, because Strapi prices the 
 
 Two kinds of options need a pickup point. Both carry `requiresPickupPoint: true`:
 
-- **Store pickup** (`providerId: "store-pickup"`, `serviceId: "STORE"`). The option itself carries `pickupPoints`: the store's shops for the customer's market (up to 100, no opening hours). Let the customer choose one.
+- **Store pickup** (`providerId: "store-pickup"`, `serviceId: "STORE"`). The option itself carries `pickupPoints`: the store's shops in the customer's country, or in the customer's zone when the country has zones (up to 100, no opening hours). Let the customer choose one.
 - **DPD Pickup** (`providerId: "dpd-portugal"`, `serviceId: "PICKUP"`). The option has no `pickupPoints`: search them with `GET /shipping/pickup-points`.
 
 The rule for your UI: if the option has `pickupPoints`, show that list. Otherwise, search the DPD points.
@@ -4952,7 +4987,7 @@ Session: any guest or login session (in guest only mode, a guest session). Rate 
 | Status | Code | When |
 |---|---|---|
 | 400 | `INVALID_POSTAL_CODE` | `postalCode` is missing or has the wrong format. |
-| 400 | `PICKUP_NOT_AVAILABLE` | DPD Pickup is off, the country is not `PT`, or the postal code's market has no Pickup rates. |
+| 400 | `PICKUP_NOT_AVAILABLE` | DPD Pickup is off, the country is not `PT`, or the postal code's zone has no Pickup rates. |
 | 502 | `PICKUP_SEARCH_FAILED` | DPD failed or did not answer in time. Retry. |
 
 ## Pickup at Checkout
@@ -4962,7 +4997,7 @@ With a pickup method, `POST /orders` needs `pickupPointId`:
 - **DPD Pickup**: the `id` of a point from the search. Strapi confirms it by searching again with `pickupPostalCode` (the postal code the customer searched with) or, when absent, the shipping address postal code. Send `pickupPostalCode` whenever the customer searched with a code other than their own.
 - **Store pickup**: the `id` of one of the option's `pickupPoints`. `pickupPostalCode` is ignored.
 
-The order then ships to the point, with the customer's name and phone from `shippingAddress`. The shipping price is the price of the point's market, so **quote with the point's postal code as `destination`** before you place the order, or the totals may not match.
+The order then ships to the point, with the customer's name and phone from `shippingAddress`. The shipping price is the price of the point's zone, so **quote with the point's postal code as `destination`** before you place the order, or the totals may not match.
 
 | Status | Code | Path | When |
 |---|---|---|---|
@@ -5198,7 +5233,7 @@ Session: checkout. Header: `Idempotency-Key` (required). Rate limit: `order.crea
 | `line2` | no | |
 | `postalCode` | yes | Up to 20 characters. |
 | `city` | yes | |
-| `country` | yes | ISO code, 2 upper case letters, in the store's markets (`invalid_country` otherwise). `PT` for the islands too. |
+| `country` | yes | ISO code, 2 upper case letters, an active shipping country of the store (`invalid_country` otherwise). `PT` for Madeira and the Azores too. |
 | `company`, `nif`, `phone` | no | `nif` is the tax number printed on the invoice. |
 
 Text fields are up to 255 characters.
@@ -6048,7 +6083,7 @@ description: "Check everything before your store goes live."
     - Stripe keys are live, the webhook points at Strapi and subscribes the seven events.
     - The success and cancel paths match your pages.
     - The email templates link to your account pages, in every language.
-    - Markets and shipping methods cover the countries your checkout offers.
+    - Shipping countries, zones and shipping methods cover the countries your checkout offers.
   </Accordion>
   <Accordion title="Flows to test">
     - Add to cart without a cookie creates one session, not one per page view.

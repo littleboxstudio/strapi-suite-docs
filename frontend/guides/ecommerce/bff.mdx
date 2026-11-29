@@ -462,6 +462,8 @@ export type Quote = {
   currency: string;
   shippingOptions: ShippingOption[] | null;
   selectedShipping: ShippingOption | null;
+  /** Set when a method priced per zone needs a valid postal code. */
+  shippingHint: "POSTAL_CODE_REQUIRED" | "POSTAL_CODE_INVALID" | null;
 };
 
 export type PaymentResult = "PAID" | "PROCESSING" | "UNPAID" | "CANCELLED";

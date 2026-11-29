@@ -66,7 +66,7 @@ Session: checkout. Header: `Idempotency-Key` (required). Rate limit: `order.crea
 | `line2` | no | |
 | `postalCode` | yes | Up to 20 characters. |
 | `city` | yes | |
-| `country` | yes | ISO code, 2 upper case letters, in the store's markets (`invalid_country` otherwise). `PT` for the islands too. |
+| `country` | yes | ISO code, 2 upper case letters, an active shipping country of the store (`invalid_country` otherwise). `PT` for Madeira and the Azores too. |
 | `company`, `nif`, `phone` | no | `nif` is the tax number printed on the invoice. |
 
 Text fields are up to 255 characters.

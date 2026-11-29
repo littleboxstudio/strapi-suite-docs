@@ -1,26 +1,38 @@
 ---
 title: "Shipping"
-description: "List the store markets, quote shipping methods, pickup points and store pickup."
+description: "List the shipping countries, quote shipping methods, pickup points and store pickup."
 ---
 
-## Markets and Destinations
+## Countries, Zones and Destinations
 
-The store sells only to its **markets** (Settings → General). A manual shipping method has weight brackets per market. A carrier such as CTT or DPD gets its price from the carrier API. Strapi offers a method only when the cart weight (each variant's weight times its quantity) fits its brackets for the destination.
+The store ships only to its **shipping countries** (Settings → Shipping → Shipping zones). A country can have
+**zones** (for example Madeira, the Azores or the Canary Islands), each with its own prices. A manual shipping method
+has weight brackets per country, or per zone in a country with zones. A carrier such as CTT gets its price from the
+carrier API. Strapi offers a method only when the cart weight (each variant's weight times its quantity) fits its
+brackets for the destination.
 
-- Send a `destination` in the quote to get `shippingOptions`. Ask for the country first, and for the postal code too when you can: some markets depend on it.
-- A country outside the markets, or one no method serves, returns `shippingOptions: []`. That is not an error: tell the customer the store does not ship there.
-- With a `shippingMethod` set, a country outside the markets answers `400 invalid_country` on `shipping.country`, and a method that does not serve the destination answers `400 SHIPPING_UNAVAILABLE`.
-- `PT-ISL` (Portugal islands: Azores and Madeira, postal codes starting with `9`) is a market, never an address country. Keep `country: "PT"` in addresses and destinations, and always send `destination.postalCode` for Portugal so Strapi finds the right market and price.
+- Send a `destination` in the quote to get `shippingOptions`. Ask for the country first, and for the postal code too
+  when you can.
+- Zones are never sent nor shown. The customer chooses a country and types the address; Strapi finds the zone from
+  the postal code. Keep `country: "PT"` for Madeira and the Azores, and `ES` for the Canary Islands.
+- When a method is priced per zone and the postal code is missing or not valid for the country, that method is left
+  out and the quote's `shippingHint` is `POSTAL_CODE_REQUIRED` or `POSTAL_CODE_INVALID`. Ask the customer for the
+  postal code and quote again. Otherwise `shippingHint` is `null`.
+- A country outside the shipping countries, or one no method serves, returns `shippingOptions: []`. That is not an
+  error: tell the customer the store does not ship there.
+- With a `shippingMethod` set, a country outside the shipping countries answers `400 invalid_country` on
+  `shipping.country`, and a method that does not serve the destination answers `400 SHIPPING_UNAVAILABLE`.
 - A carrier that fails or times out simply leaves its options out of the list.
 
-Use [List Markets](#list-markets) to build the country list of your checkout from the admin settings.
+Use [List Shipping Countries](#list-shipping-countries) to build the country list of your checkout from the admin
+settings.
 
-## List Markets
+## List Shipping Countries
 
-`GET /markets?locale=`
+`GET /shipping/countries?locale=`
 
-Returns the store markets and the address countries, so your checkout offers exactly the destinations set in the
-admin. It needs only the API token: no session. Rate limit: `catalog`, 600 requests per minute per client IP.
+Returns the active shipping countries, so your checkout offers exactly the destinations set in the admin. It needs only
+the API token: no session. Rate limit: `catalog`, 600 requests per minute per client IP.
 
 | Query | Description |
 |---|---|
@@ -32,28 +44,21 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
     { "code": "PT", "name": "Portugal", "shipping": true },
     { "code": "ES", "name": "Spain", "shipping": false }
   ],
-  "markets": [
-    { "code": "PT", "country": "PT", "shipping": true },
-    { "code": "PT-ISL", "country": "PT", "shipping": true },
-    { "code": "ES", "country": "ES", "shipping": false }
-  ],
   "currency": "EUR"
 }
 ```
 
-- `countries` lists each address country once, named in `locale` and sorted by name. Use it for the country field of
-  the addresses and of the quote `destination`.
-- `markets` lists the markets in the admin's order. `country` is the address country of the market: `PT-ISL` is
-  `PT`.
-- `shipping` is `true` when at least one active shipping method serves the market: a manual method with weight brackets
-  for it, or an active carrier that serves it. A country is `true` when any of its markets is. The cart weight still
-  decides which options a quote returns.
+- `countries` lists each active shipping country once, named in `locale` and sorted by name. Use it for the country
+  field of the addresses and of the quote `destination`. Zones never appear.
+- `shipping` is `true` when at least one active shipping method may serve the country: a manual method with weight
+  brackets for it (or for one of its zones), or an active carrier that serves it. The cart weight and the postal code
+  still decide which options a quote returns.
 - `currency` is the store currency (ISO 4217): the one product prices, quotes and new orders are in. Read it once
   to format prices before the first quote.
 - Show only the countries with `shipping: true` in the shipping address. A country with `shipping: false` is still a
-  store market, so you can keep it for billing addresses.
+  shipping country, so you can keep it for billing addresses.
 
-```ts src/lib/store/markets.ts
+```ts src/lib/store/shippingCountries.ts
 import "server-only";
 import { cache } from "react";
 import { storeFetch } from "./client";
@@ -61,10 +66,9 @@ import { storeFetch } from "./client";
 const revalidate = Number(process.env.REQUEST_REVALIDATE ?? 60);
 
 export type StoreCountry = { code: string; name: string; shipping: boolean };
-export type StoreMarket = { code: string; country: string; shipping: boolean };
 
-export const getMarkets = cache((locale: string) =>
-  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[]; currency: string }>("/markets", {
+export const getShippingCountries = cache((locale: string) =>
+  storeFetch<{ countries: StoreCountry[]; currency: string }>("/shipping/countries", {
     query: { locale },
     revalidate,
   }),
@@ -72,14 +76,14 @@ export const getMarkets = cache((locale: string) =>
 
 /** The countries the checkout can ship to, for the shipping address select. */
 export async function shippingCountries(locale: string): Promise<StoreCountry[]> {
-  const { countries } = await getMarkets(locale);
+  const { countries } = await getShippingCountries(locale);
   return countries.filter((country) => country.shipping);
 }
 ```
 
 <Note>
-  The answer changes only when the admin edits the markets, the shipping methods or the currency, so caching it with
-  `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
+  The answer changes only when the admin edits the shipping countries, the shipping methods or the currency, so
+  caching it with `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
 </Note>
 
 ## Choose a Shipping Method
@@ -95,7 +99,7 @@ Every listed price is the price the order is charged, because Strapi prices the 
 
 Two kinds of options need a pickup point. Both carry `requiresPickupPoint: true`:
 
-- **Store pickup** (`providerId: "store-pickup"`, `serviceId: "STORE"`). The option itself carries `pickupPoints`: the store's shops for the customer's market (up to 100, no opening hours). Let the customer choose one.
+- **Store pickup** (`providerId: "store-pickup"`, `serviceId: "STORE"`). The option itself carries `pickupPoints`: the store's shops in the customer's country, or in the customer's zone when the country has zones (up to 100, no opening hours). Let the customer choose one.
 - **DPD Pickup** (`providerId: "dpd-portugal"`, `serviceId: "PICKUP"`). The option has no `pickupPoints`: search them with `GET /shipping/pickup-points`.
 
 The rule for your UI: if the option has `pickupPoints`, show that list. Otherwise, search the DPD points.
@@ -136,7 +140,7 @@ Session: any guest or login session (in guest only mode, a guest session). Rate 
 | Status | Code | When |
 |---|---|---|
 | 400 | `INVALID_POSTAL_CODE` | `postalCode` is missing or has the wrong format. |
-| 400 | `PICKUP_NOT_AVAILABLE` | DPD Pickup is off, the country is not `PT`, or the postal code's market has no Pickup rates. |
+| 400 | `PICKUP_NOT_AVAILABLE` | DPD Pickup is off, the country is not `PT`, or the postal code's zone has no Pickup rates. |
 | 502 | `PICKUP_SEARCH_FAILED` | DPD failed or did not answer in time. Retry. |
 
 ## Pickup at Checkout
@@ -146,7 +150,7 @@ With a pickup method, `POST /orders` needs `pickupPointId`:
 - **DPD Pickup**: the `id` of a point from the search. Strapi confirms it by searching again with `pickupPostalCode` (the postal code the customer searched with) or, when absent, the shipping address postal code. Send `pickupPostalCode` whenever the customer searched with a code other than their own.
 - **Store pickup**: the `id` of one of the option's `pickupPoints`. `pickupPostalCode` is ignored.
 
-The order then ships to the point, with the customer's name and phone from `shippingAddress`. The shipping price is the price of the point's market, so **quote with the point's postal code as `destination`** before you place the order, or the totals may not match.
+The order then ships to the point, with the customer's name and phone from `shippingAddress`. The shipping price is the price of the point's zone, so **quote with the point's postal code as `destination`** before you place the order, or the totals may not match.
 
 | Status | Code | Path | When |
 |---|---|---|---|

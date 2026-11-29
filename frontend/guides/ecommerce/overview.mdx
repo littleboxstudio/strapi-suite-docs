@@ -7,7 +7,7 @@ This guide shows you how to build a full online store on top of the e-commerce m
 
 <Note>
   This guide covers the frontend only. Read the [backend e-commerce guide](/backend/guides/ecommerce/overview) to activate the
-  module and to set up products, markets, shipping methods, promotions, Stripe, email and customer accounts in the
+  module and to set up products, shipping countries, shipping methods, promotions, Stripe, email and customer accounts in the
   admin panel.
 </Note>
 
@@ -72,9 +72,9 @@ Check the items below in the admin panel. The [backend e-commerce guide](/backen
     URLs and every account email link use it. Without it, payment links answer `503 STOREFRONT_URL_MISSING` and
     account emails are not sent.
   </Step>
-  <Step title="Choose the markets and shipping methods">
-    The store ships only to its markets (**Settings → General**). Each shipping method or carrier serves some of
-    them.
+  <Step title="Choose the shipping countries and methods">
+    The store ships only to its shipping countries (**Settings → Shipping → Shipping zones**). Each shipping method
+    or carrier serves some of them.
   </Step>
   <Step title="Set up Stripe and email">
     Configure Stripe (payments) and Resend (emails) in the module settings. Add the Stripe webhook in your Stripe

@@ -101,7 +101,8 @@ Unknown fields are ignored.
     { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null },
     { "providerId": "dpd-portugal", "serviceId": "PICKUP", "name": "DPD Pickup", "price": 390, "estimatedDays": 2, "requiresPickupPoint": true }
   ],
-  "selectedShipping": { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null }
+  "selectedShipping": { "providerId": "manual", "serviceId": "3", "name": "Standard delivery", "price": 490, "estimatedDays": null },
+  "shippingHint": null
 }
 ```
 
@@ -118,6 +119,7 @@ How to read the quote:
 | `totals.total` | What the customer pays, before store credit. Send this value as `expectedTotal` when you place the order. |
 | `shippingOptions` | `null` without a `destination`. `[]` when the store does not ship there. Otherwise the options sorted by price. |
 | `selectedShipping` | The chosen option, priced for this cart, or `null`. |
+| `shippingHint` | `POSTAL_CODE_REQUIRED` or `POSTAL_CODE_INVALID` when a method priced per zone was left out for lack of a valid postal code: ask for it and quote again. `null` otherwise. See [Shipping](/frontend/guides/ecommerce/shipping). |
 
 Errors: `400` with a field code (`required`, `invalid`, `too_many`, `too_long`, `invalid_country`, `invalid_email`, `invalid_locale`); `400 VARIANT_UNAVAILABLE` on `lines.<i>.variantId` (unknown or inactive variant); `400 INSUFFICIENT_STOCK` on `lines.<i>.quantity`; `400 SHIPPING_UNAVAILABLE` on `shipping` (the method does not serve the destination or cannot take the cart); `401 SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`; `429 RATE_LIMITED`.
 

@@ -47,7 +47,7 @@
   - [Build the BFF in Next.js](frontend/guides/ecommerce/bff.mdx) - Set up the server layer of your Next.js app that calls the storefront API.
   - [Catalog](frontend/guides/ecommerce/catalog.mdx) - List and show products, categories and collections.
   - [Cart](frontend/guides/ecommerce/cart.mdx) - Read, quote and update the cart.
-  - [Shipping](frontend/guides/ecommerce/shipping.mdx) - List the store markets, quote shipping methods, pickup points and store pickup.
+  - [Shipping](frontend/guides/ecommerce/shipping.mdx) - List the shipping countries, quote shipping methods, pickup points and store pickup.
   - [Promotions and discount codes](frontend/guides/ecommerce/promotions.mdx) - Apply discount codes, gifts and store credit, and verify the checkout email.
   - [Checkout and orders](frontend/guides/ecommerce/checkout.mdx) - Create orders with addresses, shipping and idempotency keys.
   - [Payments](frontend/guides/ecommerce/payments.mdx) - Take Stripe payments and show the order status.
