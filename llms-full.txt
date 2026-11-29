@@ -1275,9 +1275,15 @@ sign of the store currency. Prices include VAT, for example 4,95. Leave "Up to" 
 cannot use this method.\
 **Step 6**: A country with zones has no ranges of its own: each zone has its own. Choose "Specific rate" and add its
 ranges, or "Not available here" when the method does not deliver there.\
-**Step 7**: To use the same ranges everywhere, click "Fill all countries" and then "Apply to all countries". In a
-country with zones, this fills every zone with a specific rate.\
+**Step 7**: To use the same ranges everywhere, click "Fill all countries", type the ranges and click "Apply to all
+countries", then "Replace" to confirm: the current ranges are lost. In a country with zones, the ranges go to every zone
+with a specific rate; zones that are not available stay so.\
 **Step 8**: Save.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-fill-all-countries.png"
+/>
 
 The table lists every method with its name, VAT and status. Use "Edit", "Enable", "Disable" and "Delete". You cannot
 delete a method that orders already used: disable it instead.
