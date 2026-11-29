@@ -234,14 +234,15 @@ Rules behind the table:
 
 ## Money, Taxes, Locales and Images
 
-- **Money is integer cents in EUR, VAT included.** `2500` means €25.00. Every answer that carries money also carries `currency: "EUR"`. Divide by 100 only to display.
+- **Money is integer cents, VAT included.** `2500` means 25.00 in the store currency. Every answer that carries money also carries `currency`, the ISO 4217 code (`"EUR"` by default). The admin sets it in Settings → General, and it always has two decimals. Divide by 100 only to display, and format with the `currency` of the answer: an order keeps the currency it was made in, even after the store changes it.
 - **Taxes.** Variants carry `taxRate` (a percentage such as `23`). Quotes carry a `taxes` breakdown per rate: `{ rate, base, vat, gross }`, all in cents.
 - **Locales.** Catalog routes and cart bodies take a `locale` that must be one of the Strapi locales. An empty value means the default locale. An unknown one answers `400 invalid_locale`. Texts fall back to the default locale when a translation is missing.
 - **Images.** `PublicImage` is `{ url, width, height, alt, cover }`. With a cloud upload provider, `url` is absolute. With Strapi's local provider it is a relative `/uploads/...` path. The framework already rewrites `/uploads/*` to Strapi in `next.config.ts`, so these paths work as they are. Keep that rewrite: the store logo in emails also points at `{storefrontUrl}/uploads/...`.
 - **Galleries.** Images come in the order the admin set. Exactly one image of a gallery has `cover: true`. Show the gallery in the given order and use the cover for thumbnails.
 
 ```ts src/lib/store/money.ts
-export function formatMoney(cents: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
+/** Cents as money in the `currency` of the API answer (EUR by default). */
+export function formatMoney(cents: number, locale: string, currency = "EUR"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
 }
 ```

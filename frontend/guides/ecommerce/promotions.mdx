@@ -146,6 +146,6 @@ Session: checkout. Rate limit: `storeCredit.check`.
 { "balance": 1500, "expiresAt": "2027-06-30T23:59:59.000Z" }
 ```
 
-For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED` or `STORE_CREDIT_EMPTY`; `400 invalid_email` on `email`.
+For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY` or `STORE_CREDIT_CURRENCY_MISMATCH` (a credit in another currency than the store: it is never converted); `400 invalid_email` on `email`.
 
 To use it, send `storeCreditCode` with the order. Strapi pays `min(balance, total)` from the credit. The order answer's `due` tells what is left to pay. When `due` is `0`, there is nothing to pay on Stripe.

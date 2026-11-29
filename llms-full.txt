@@ -1027,6 +1027,11 @@ The name of your store, for example "Littlebox Store". It is required and appear
 **Time zone**\
 The time zone of the store, for example `Europe/Lisbon` (the default). Promotion start and end dates follow it.
 
+**Currency**\
+The currency of the store: Euro (EUR) by default. The list has the currencies with two decimals that Stripe accepts,
+for example US Dollar (USD), Pound Sterling (GBP) or Brazilian Real (BRL). New orders are made in it, and the amount
+fields of the admin show its sign. See [Change the currency](#change-the-currency).
+
 **Support email**\
 The address your customers can write to, for example `support@example.com`. It is shown in the e-mails.
 
@@ -1037,6 +1042,41 @@ A color in the `#RRGGBB` format, used in the e-mails. Type it or pick it with th
 **Storefront URL**\
 The address of your online store, for example `https://shop.example.com`. Links in e-mails and in payment pages point
 here. It is required when customers can register.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-store.png"
+/>
+
+### Change the currency
+Amounts are stored without a currency, so changing it never converts them. When you choose another currency and click
+"Save", a window asks you to confirm.
+
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '360px' }}
+  src="/images/backend-ecommerce-settings-currency-confirm.png"
+/>
+
+- **Prices are not converted.** 10.00 in EUR becomes 10.00 in USD. After the change, review the product prices, the
+  shipping rates (manual methods, DPD Portugal and store pickup) and the amounts of promotions and collections.
+- **Existing orders keep their currency.** An order made in euros stays in euros: its payments, refunds, credit notes
+  and e-mails too.
+- **Store credit keeps its currency.** A credit only pays orders in the currency it was issued in.
+- **Moloni issues documents in euros only.** With Moloni active, the window warns you: invoices for orders in another
+  currency fail with a clear message.
+
+The currency cannot change while something is still pending in the old one. The page lists what blocks it:
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-currency-locked.png"
+/>
+
+- orders that are unpaid, partly paid or still owe a refund (cancelled orders do not count);
+- refunds in progress;
+- store credit with a balance that has not expired or been voided.
+
+Settle or cancel them first, then save again. Nothing of that save is kept while the change is blocked.
 
 ### Customer accounts
 <img
@@ -1161,6 +1201,11 @@ time. Without one, orders work normally, but you cannot issue invoices.
 ### Moloni
 Configure opens a window in two steps.
 
+<Note>
+Moloni documents are issued in euros only. If the store currency is not EUR, issuing an invoice or a credit note
+fails with a message and nothing is sent to Moloni.
+</Note>
+
 **Step 1 of 2**: enter the API credentials and click "Continue". The module checks them and then reads the other
 settings from your Moloni account.
 - **Developer ID (Client ID)**: in the Moloni developer area (`moloni.pt/dev`), register an application, for example
@@ -1206,8 +1251,8 @@ Delivery options you handle yourself, such as regular mail or a courier you book
 every language of the store, or leave the others empty to use the default language.\
 **Step 3**: Choose the "VAT" rate of the shipping, or "Other" to type another rate.\
 **Step 4**: Click "Add markets" and choose the markets this method serves, or click "Add all markets".\
-**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)". Prices
-include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
+**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)", with the
+sign of the store currency. Prices include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
 cannot use this method.\
 **Step 6**: To use the same ranges everywhere, click "Fill all markets" and then "Apply to all markets".\
 **Step 7**: Save.
@@ -1506,7 +1551,7 @@ The quantity you have now. It is applied when you save the product. The stock go
 back up when an order is cancelled or a return is put back in stock.
 
 **Price (€)**\
-The selling price, VAT included.
+The selling price, VAT included, in the store currency. The label shows its sign: "Price (€)" for euros.
 
 **Compare-at price (€)**\
 Optional. The former price, shown struck through. It must be above the price.
@@ -2022,6 +2067,8 @@ Add between 1 and 10 benefits:
 - **Order discount (%)** and **Order discount (fixed amount)**: on the whole order.
 - **Free shipping**, **Shipping discount (%)** and **Shipping discount (fixed amount)**: "Maximum shipping covered (€)"
   limits it.
+
+Fixed amounts are in the store currency. Their labels show its sign, "(€)" for euros.
 
 **Limits**\
 "Total uses", "Uses per customer" and "Repetitions per order". Empty means no limit.
@@ -3551,15 +3598,16 @@ Rules behind the table:
 
 ## Money, Taxes, Locales and Images
 
-- **Money is integer cents in EUR, VAT included.** `2500` means €25.00. Every answer that carries money also carries `currency: "EUR"`. Divide by 100 only to display.
+- **Money is integer cents, VAT included.** `2500` means 25.00 in the store currency. Every answer that carries money also carries `currency`, the ISO 4217 code (`"EUR"` by default). The admin sets it in Settings → General, and it always has two decimals. Divide by 100 only to display, and format with the `currency` of the answer: an order keeps the currency it was made in, even after the store changes it.
 - **Taxes.** Variants carry `taxRate` (a percentage such as `23`). Quotes carry a `taxes` breakdown per rate: `{ rate, base, vat, gross }`, all in cents.
 - **Locales.** Catalog routes and cart bodies take a `locale` that must be one of the Strapi locales. An empty value means the default locale. An unknown one answers `400 invalid_locale`. Texts fall back to the default locale when a translation is missing.
 - **Images.** `PublicImage` is `{ url, width, height, alt, cover }`. With a cloud upload provider, `url` is absolute. With Strapi's local provider it is a relative `/uploads/...` path. The framework already rewrites `/uploads/*` to Strapi in `next.config.ts`, so these paths work as they are. Keep that rewrite: the store logo in emails also points at `{storefrontUrl}/uploads/...`.
 - **Galleries.** Images come in the order the admin set. Exactly one image of a gallery has `cover: true`. Show the gallery in the given order and use the cover for thumbnails.
 
 ```ts src/lib/store/money.ts
-export function formatMoney(cents: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
+/** Cents as money in the `currency` of the API answer (EUR by default). */
+export function formatMoney(cents: number, locale: string, currency = "EUR"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
 }
 ```
 
@@ -3894,7 +3942,8 @@ export type ProductListItem = {
   priceMin: number;
   priceMax: number;
   compareAtPriceMin: number | null;
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   available: boolean;
   category: (CategoryRef & { path: CategoryRef[] }) | null;
   tags: { id: number; name: string }[];
@@ -4025,7 +4074,8 @@ export type Quote = {
     totalDiscount: number;
   };
   taxes: { rate: number; base: number; vat: number; gross: number }[];
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   shippingOptions: ShippingOption[] | null;
   selectedShipping: ShippingOption | null;
 };
@@ -4040,7 +4090,8 @@ export type OrderStatus = {
   orderStatus: "OPEN" | "ARCHIVED" | "CANCELLED";
   paymentStatus: "PENDING" | "PARTIALLY_PAID" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED" | "REFUND_DUE";
   paymentResult: PaymentResult;
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   totals: {
     itemsOriginal: number;
     productDiscount: number;
@@ -4210,7 +4261,7 @@ export default async function ShopPage({
         {results.map((product) => (
           <li key={product.id}>
             <Link href={`/shop/products/${product.slug}`}>
-              {product.name} · {formatMoney(product.priceMin, locale)}
+              {product.name} · {formatMoney(product.priceMin, locale, product.currency)}
               {!product.available && " · Sold out"}
             </Link>
           </li>
@@ -4305,7 +4356,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <main>
       <h1>{product.name}</h1>
       <div dangerouslySetInnerHTML={{ __html: product.description }} />
-      <VariantPicker options={product.options} variants={product.variants} locale={locale} />
+      <VariantPicker
+        options={product.options}
+        variants={product.variants}
+        locale={locale}
+        currency={product.currency}
+      />
     </main>
   );
 }
@@ -4334,10 +4390,12 @@ export default function VariantPicker({
   options,
   variants,
   locale,
+  currency,
 }: {
   options: Option[];
   variants: Variant[];
   locale: string;
+  currency: string;
 }) {
   // Start from the first available variant (or the first one).
   const initial = variants.find((v) => v.available) ?? variants[0];
@@ -4371,8 +4429,8 @@ export default function VariantPicker({
       ))}
       {variant ? (
         <p>
-          {formatMoney(variant.price, locale)}
-          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
+          {formatMoney(variant.price, locale, currency)}
+          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale, currency)}</s>}
         </p>
       ) : (
         <p>This combination is not available.</p>
@@ -4733,16 +4791,16 @@ export default async function CartPage() {
     <main>
       {quote.lines.map((line) => (
         <div key={`${line.variantId}-${line.isGift}`}>
-          {line.name} {line.option} × {line.quantity} · {formatMoney(line.total, locale)}
+          {line.name} {line.option} × {line.quantity} · {formatMoney(line.total, locale, quote.currency)}
           {line.isGift && " (gift)"}
         </div>
       ))}
       {quote.promotions.map((p) => (
         <div key={p.promotionId}>
-          {p.name} · −{formatMoney(p.amount, locale)}
+          {p.name} · −{formatMoney(p.amount, locale, quote.currency)}
         </div>
       ))}
-      <strong>Total {formatMoney(quote.totals.total, locale)}</strong>
+      <strong>Total {formatMoney(quote.totals.total, locale, quote.currency)}</strong>
     </main>
   );
 }
@@ -4794,7 +4852,8 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
     { "code": "PT", "country": "PT", "shipping": true },
     { "code": "PT-ISL", "country": "PT", "shipping": true },
     { "code": "ES", "country": "ES", "shipping": false }
-  ]
+  ],
+  "currency": "EUR"
 }
 ```
 
@@ -4805,6 +4864,8 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
 - `shipping` is `true` when at least one active shipping method serves the market: a manual method with weight brackets
   for it, or an active carrier that serves it. A country is `true` when any of its markets is. The cart weight still
   decides which options a quote returns.
+- `currency` is the store currency (ISO 4217): the one product prices, quotes and new orders are in. Read it once
+  to format prices before the first quote.
 - Show only the countries with `shipping: true` in the shipping address. A country with `shipping: false` is still a
   store market, so you can keep it for billing addresses.
 
@@ -4819,7 +4880,10 @@ export type StoreCountry = { code: string; name: string; shipping: boolean };
 export type StoreMarket = { code: string; country: string; shipping: boolean };
 
 export const getMarkets = cache((locale: string) =>
-  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[] }>("/markets", { query: { locale }, revalidate }),
+  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[]; currency: string }>("/markets", {
+    query: { locale },
+    revalidate,
+  }),
 );
 
 /** The countries the checkout can ship to, for the shipping address select. */
@@ -4830,7 +4894,7 @@ export async function shippingCountries(locale: string): Promise<StoreCountry[]>
 ```
 
 <Note>
-  The answer changes only when the admin edits the markets or the shipping methods, so caching it with
+  The answer changes only when the admin edits the markets, the shipping methods or the currency, so caching it with
   `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
 </Note>
 
@@ -5059,7 +5123,7 @@ Session: checkout. Rate limit: `storeCredit.check`.
 { "balance": 1500, "expiresAt": "2027-06-30T23:59:59.000Z" }
 ```
 
-For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED` or `STORE_CREDIT_EMPTY`; `400 invalid_email` on `email`.
+For a logged in customer, Strapi checks the code against the account email and ignores `email`. A credit of another email answers the same as an unknown code. Errors: `400` on `code` with `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY` or `STORE_CREDIT_CURRENCY_MISMATCH` (a credit in another currency than the store: it is never converted); `400 invalid_email` on `email`.
 
 To use it, send `storeCreditCode` with the order. Strapi pays `min(balance, total)` from the credit. The order answer's `due` tells what is left to pay. When `due` is `0`, there is nothing to pay on Stripe.
 
@@ -5193,7 +5257,7 @@ Strapi checks everything before it writes anything. A refused order uses no stoc
 | 400 | `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK` | A line is gone or out of stock (`lines.<i>.variantId` or `lines.<i>.quantity`, or `lines` for a gift). Send the customer back to the cart. |
 | 400 | `SHIPPING_UNAVAILABLE` | The method no longer serves the cart or destination. Quote again. |
 | 400 | `PROMOTION_CODE_INVALID` | An entered code cannot be used. `errors[i]` is `{ path: "promotionCodes.<i>", detail: <status> }`. Remove it or verify the email. |
-| 400 | `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY` | On `storeCreditCode`. |
+| 400 | `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `STORE_CREDIT_CURRENCY_MISMATCH` | On `storeCreditCode`. `STORE_CREDIT_CURRENCY_MISMATCH`: the credit is in another currency than the store. |
 | 400 | `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE` | See [Pickup at checkout](/frontend/guides/ecommerce/shipping#pickup-at-checkout). |
 | 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID` | See [Customer accounts modes](/frontend/guides/ecommerce/overview#customer-accounts-modes). |
 | 403 | `CUSTOMER_BLOCKED` | The customer is blocked. |
@@ -5452,7 +5516,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         </>
       )}
       {status.paymentResult === "CANCELLED" && <p>This order was cancelled.</p>}
-      <p>Total {formatMoney(status.totals.total, locale)}</p>
+      <p>Total {formatMoney(status.totals.total, locale, status.currency)}</p>
     </main>
   );
 }
@@ -5916,7 +5980,7 @@ Every error uses Strapi's error format:
 
 | Status | Codes |
 |---|---|
-| 400 | Field codes: `required`, `invalid`, `too_long`, `too_many`, `invalid_email`, `invalid_country`, `invalid_locale`, `invalid_number`, `invalid_sort`, `invalid_amount`, `invalid_idempotency_key`, `same_email`. Business codes: `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `SHIPPING_UNAVAILABLE`, `PROMOTION_CODE_INVALID`, `VERIFICATION_CODE_INVALID`, `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE`, `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `TOKEN_INVALID`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS` (password and email change) |
+| 400 | Field codes: `required`, `invalid`, `too_long`, `too_many`, `invalid_email`, `invalid_country`, `invalid_locale`, `invalid_number`, `invalid_sort`, `invalid_amount`, `invalid_idempotency_key`, `same_email`. Business codes: `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `SHIPPING_UNAVAILABLE`, `PROMOTION_CODE_INVALID`, `VERIFICATION_CODE_INVALID`, `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `STORE_CREDIT_CURRENCY_MISMATCH`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE`, `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `TOKEN_INVALID`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS` (password and email change) |
 | 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`, `INVALID_CREDENTIALS` (login) |
 | 403 | `ACCOUNTS_DISABLED`, `EMAIL_NOT_VERIFIED`, `CUSTOMER_BLOCKED`; no code for a wrong API token |
 | 404 | `NOT_FOUND` (catalog, sessions), `ORDER_NOT_FOUND`; no code while the e-commerce module is off |

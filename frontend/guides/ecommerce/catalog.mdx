@@ -128,7 +128,7 @@ export default async function ShopPage({
         {results.map((product) => (
           <li key={product.id}>
             <Link href={`/shop/products/${product.slug}`}>
-              {product.name} · {formatMoney(product.priceMin, locale)}
+              {product.name} · {formatMoney(product.priceMin, locale, product.currency)}
               {!product.available && " · Sold out"}
             </Link>
           </li>
@@ -223,7 +223,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <main>
       <h1>{product.name}</h1>
       <div dangerouslySetInnerHTML={{ __html: product.description }} />
-      <VariantPicker options={product.options} variants={product.variants} locale={locale} />
+      <VariantPicker
+        options={product.options}
+        variants={product.variants}
+        locale={locale}
+        currency={product.currency}
+      />
     </main>
   );
 }
@@ -252,10 +257,12 @@ export default function VariantPicker({
   options,
   variants,
   locale,
+  currency,
 }: {
   options: Option[];
   variants: Variant[];
   locale: string;
+  currency: string;
 }) {
   // Start from the first available variant (or the first one).
   const initial = variants.find((v) => v.available) ?? variants[0];
@@ -289,8 +296,8 @@ export default function VariantPicker({
       ))}
       {variant ? (
         <p>
-          {formatMoney(variant.price, locale)}
-          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale)}</s>}
+          {formatMoney(variant.price, locale, currency)}
+          {variant.compareAtPrice !== null && <s> {formatMoney(variant.compareAtPrice, locale, currency)}</s>}
         </p>
       ) : (
         <p>This combination is not available.</p>

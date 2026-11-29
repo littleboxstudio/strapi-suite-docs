@@ -36,7 +36,8 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
     { "code": "PT", "country": "PT", "shipping": true },
     { "code": "PT-ISL", "country": "PT", "shipping": true },
     { "code": "ES", "country": "ES", "shipping": false }
-  ]
+  ],
+  "currency": "EUR"
 }
 ```
 
@@ -47,6 +48,8 @@ admin. It needs only the API token: no session. Rate limit: `catalog`, 600 reque
 - `shipping` is `true` when at least one active shipping method serves the market: a manual method with weight brackets
   for it, or an active carrier that serves it. A country is `true` when any of its markets is. The cart weight still
   decides which options a quote returns.
+- `currency` is the store currency (ISO 4217): the one product prices, quotes and new orders are in. Read it once
+  to format prices before the first quote.
 - Show only the countries with `shipping: true` in the shipping address. A country with `shipping: false` is still a
   store market, so you can keep it for billing addresses.
 
@@ -61,7 +64,10 @@ export type StoreCountry = { code: string; name: string; shipping: boolean };
 export type StoreMarket = { code: string; country: string; shipping: boolean };
 
 export const getMarkets = cache((locale: string) =>
-  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[] }>("/markets", { query: { locale }, revalidate }),
+  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[]; currency: string }>("/markets", {
+    query: { locale },
+    revalidate,
+  }),
 );
 
 /** The countries the checkout can ship to, for the shipping address select. */
@@ -72,7 +78,7 @@ export async function shippingCountries(locale: string): Promise<StoreCountry[]>
 ```
 
 <Note>
-  The answer changes only when the admin edits the markets or the shipping methods, so caching it with
+  The answer changes only when the admin edits the markets, the shipping methods or the currency, so caching it with
   `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
 </Note>
 

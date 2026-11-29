@@ -275,16 +275,16 @@ export default async function CartPage() {
     <main>
       {quote.lines.map((line) => (
         <div key={`${line.variantId}-${line.isGift}`}>
-          {line.name} {line.option} × {line.quantity} · {formatMoney(line.total, locale)}
+          {line.name} {line.option} × {line.quantity} · {formatMoney(line.total, locale, quote.currency)}
           {line.isGift && " (gift)"}
         </div>
       ))}
       {quote.promotions.map((p) => (
         <div key={p.promotionId}>
-          {p.name} · −{formatMoney(p.amount, locale)}
+          {p.name} · −{formatMoney(p.amount, locale, quote.currency)}
         </div>
       ))}
-      <strong>Total {formatMoney(quote.totals.total, locale)}</strong>
+      <strong>Total {formatMoney(quote.totals.total, locale, quote.currency)}</strong>
     </main>
   );
 }

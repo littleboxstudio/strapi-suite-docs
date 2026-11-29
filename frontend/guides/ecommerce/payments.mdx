@@ -126,7 +126,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         </>
       )}
       {status.paymentResult === "CANCELLED" && <p>This order was cancelled.</p>}
-      <p>Total {formatMoney(status.totals.total, locale)}</p>
+      <p>Total {formatMoney(status.totals.total, locale, status.currency)}</p>
     </main>
   );
 }

@@ -326,7 +326,8 @@ export type ProductListItem = {
   priceMin: number;
   priceMax: number;
   compareAtPriceMin: number | null;
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   available: boolean;
   category: (CategoryRef & { path: CategoryRef[] }) | null;
   tags: { id: number; name: string }[];
@@ -457,7 +458,8 @@ export type Quote = {
     totalDiscount: number;
   };
   taxes: { rate: number; base: number; vat: number; gross: number }[];
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   shippingOptions: ShippingOption[] | null;
   selectedShipping: ShippingOption | null;
 };
@@ -472,7 +474,8 @@ export type OrderStatus = {
   orderStatus: "OPEN" | "ARCHIVED" | "CANCELLED";
   paymentStatus: "PENDING" | "PARTIALLY_PAID" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED" | "REFUND_DUE";
   paymentResult: PaymentResult;
-  currency: "EUR";
+  /** ISO 4217 ("EUR" by default). */
+  currency: string;
   totals: {
     itemsOriginal: number;
     productDiscount: number;

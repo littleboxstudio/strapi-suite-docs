@@ -26,6 +26,11 @@ The name of your store, for example "Littlebox Store". It is required and appear
 **Time zone**\
 The time zone of the store, for example `Europe/Lisbon` (the default). Promotion start and end dates follow it.
 
+**Currency**\
+The currency of the store: Euro (EUR) by default. The list has the currencies with two decimals that Stripe accepts,
+for example US Dollar (USD), Pound Sterling (GBP) or Brazilian Real (BRL). New orders are made in it, and the amount
+fields of the admin show its sign. See [Change the currency](#change-the-currency).
+
 **Support email**\
 The address your customers can write to, for example `support@example.com`. It is shown in the e-mails.
 
@@ -36,6 +41,41 @@ A color in the `#RRGGBB` format, used in the e-mails. Type it or pick it with th
 **Storefront URL**\
 The address of your online store, for example `https://shop.example.com`. Links in e-mails and in payment pages point
 here. It is required when customers can register.
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-store.png"
+/>
+
+### Change the currency
+Amounts are stored without a currency, so changing it never converts them. When you choose another currency and click
+"Save", a window asks you to confirm.
+
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '360px' }}
+  src="/images/backend-ecommerce-settings-currency-confirm.png"
+/>
+
+- **Prices are not converted.** 10.00 in EUR becomes 10.00 in USD. After the change, review the product prices, the
+  shipping rates (manual methods, DPD Portugal and store pickup) and the amounts of promotions and collections.
+- **Existing orders keep their currency.** An order made in euros stays in euros: its payments, refunds, credit notes
+  and e-mails too.
+- **Store credit keeps its currency.** A credit only pays orders in the currency it was issued in.
+- **Moloni issues documents in euros only.** With Moloni active, the window warns you: invoices for orders in another
+  currency fail with a clear message.
+
+The currency cannot change while something is still pending in the old one. The page lists what blocks it:
+
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-settings-currency-locked.png"
+/>
+
+- orders that are unpaid, partly paid or still owe a refund (cancelled orders do not count);
+- refunds in progress;
+- store credit with a balance that has not expired or been voided.
+
+Settle or cancel them first, then save again. Nothing of that save is kept while the change is blocked.
 
 ### Customer accounts
 <img
@@ -160,6 +200,11 @@ time. Without one, orders work normally, but you cannot issue invoices.
 ### Moloni
 Configure opens a window in two steps.
 
+<Note>
+Moloni documents are issued in euros only. If the store currency is not EUR, issuing an invoice or a credit note
+fails with a message and nothing is sent to Moloni.
+</Note>
+
 **Step 1 of 2**: enter the API credentials and click "Continue". The module checks them and then reads the other
 settings from your Moloni account.
 - **Developer ID (Client ID)**: in the Moloni developer area (`moloni.pt/dev`), register an application, for example
@@ -205,8 +250,8 @@ Delivery options you handle yourself, such as regular mail or a courier you book
 every language of the store, or leave the others empty to use the default language.\
 **Step 3**: Choose the "VAT" rate of the shipping, or "Other" to type another rate.\
 **Step 4**: Click "Add markets" and choose the markets this method serves, or click "Add all markets".\
-**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)". Prices
-include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
+**Step 5**: For each market, add weight ranges with "Add range". Each row has "Up to (kg)" and "Price (€)", with the
+sign of the store currency. Prices include VAT, for example 4,95. Leave "Up to" empty on the last row for no limit. Orders heavier than the last range
 cannot use this method.\
 **Step 6**: To use the same ranges everywhere, click "Fill all markets" and then "Apply to all markets".\
 **Step 7**: Save.

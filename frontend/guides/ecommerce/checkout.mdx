@@ -125,7 +125,7 @@ Strapi checks everything before it writes anything. A refused order uses no stoc
 | 400 | `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK` | A line is gone or out of stock (`lines.<i>.variantId` or `lines.<i>.quantity`, or `lines` for a gift). Send the customer back to the cart. |
 | 400 | `SHIPPING_UNAVAILABLE` | The method no longer serves the cart or destination. Quote again. |
 | 400 | `PROMOTION_CODE_INVALID` | An entered code cannot be used. `errors[i]` is `{ path: "promotionCodes.<i>", detail: <status> }`. Remove it or verify the email. |
-| 400 | `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY` | On `storeCreditCode`. |
+| 400 | `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `STORE_CREDIT_CURRENCY_MISMATCH` | On `storeCreditCode`. `STORE_CREDIT_CURRENCY_MISMATCH`: the credit is in another currency than the store. |
 | 400 | `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE` | See [Pickup at checkout](/frontend/guides/ecommerce/shipping#pickup-at-checkout). |
 | 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID` | See [Customer accounts modes](/frontend/guides/ecommerce/overview#customer-accounts-modes). |
 | 403 | `CUSTOMER_BLOCKED` | The customer is blocked. |

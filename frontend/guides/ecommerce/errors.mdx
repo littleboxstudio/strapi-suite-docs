@@ -31,7 +31,7 @@ Every error uses Strapi's error format:
 
 | Status | Codes |
 |---|---|
-| 400 | Field codes: `required`, `invalid`, `too_long`, `too_many`, `invalid_email`, `invalid_country`, `invalid_locale`, `invalid_number`, `invalid_sort`, `invalid_amount`, `invalid_idempotency_key`, `same_email`. Business codes: `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `SHIPPING_UNAVAILABLE`, `PROMOTION_CODE_INVALID`, `VERIFICATION_CODE_INVALID`, `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE`, `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `TOKEN_INVALID`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS` (password and email change) |
+| 400 | Field codes: `required`, `invalid`, `too_long`, `too_many`, `invalid_email`, `invalid_country`, `invalid_locale`, `invalid_number`, `invalid_sort`, `invalid_amount`, `invalid_idempotency_key`, `same_email`. Business codes: `VARIANT_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `SHIPPING_UNAVAILABLE`, `PROMOTION_CODE_INVALID`, `VERIFICATION_CODE_INVALID`, `STORE_CREDIT_NOT_FOUND`, `STORE_CREDIT_VOID`, `STORE_CREDIT_EXPIRED`, `STORE_CREDIT_EMPTY`, `STORE_CREDIT_CURRENCY_MISMATCH`, `INVALID_POSTAL_CODE`, `PICKUP_NOT_AVAILABLE`, `PICKUP_POINT_REQUIRED`, `PICKUP_POINT_INVALID`, `TOKEN_INVALID`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS` (password and email change) |
 | 401 | `SESSION_INVALID`, `LOGIN_REQUIRED`, `CUSTOMER_SESSION_INVALID`, `INVALID_CREDENTIALS` (login) |
 | 403 | `ACCOUNTS_DISABLED`, `EMAIL_NOT_VERIFIED`, `CUSTOMER_BLOCKED`; no code for a wrong API token |
 | 404 | `NOT_FOUND` (catalog, sessions), `ORDER_NOT_FOUND`; no code while the e-commerce module is off |
