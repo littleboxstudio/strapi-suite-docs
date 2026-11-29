@@ -4758,7 +4758,7 @@ export default async function CartPage() {
 
 ---
 title: "Shipping"
-description: "Quote shipping methods, pickup points and store pickup."
+description: "List the store markets, quote shipping methods, pickup points and store pickup."
 ---
 
 ## Markets and Destinations
@@ -4771,9 +4771,67 @@ The store sells only to its **markets** (Settings → General). A manual shippin
 - `PT-ISL` (Portugal islands: Azores and Madeira, postal codes starting with `9`) is a market, never an address country. Keep `country: "PT"` in addresses and destinations, and always send `destination.postalCode` for Portugal so Strapi finds the right market and price.
 - A carrier that fails or times out simply leaves its options out of the list.
 
+Use [List Markets](#list-markets) to build the country list of your checkout from the admin settings.
+
+## List Markets
+
+`GET /markets?locale=`
+
+Returns the store markets and the address countries, so your checkout offers exactly the destinations set in the
+admin. It needs only the API token: no session. Rate limit: `catalog`, 600 requests per minute per client IP.
+
+| Query | Description |
+|---|---|
+| `locale` | Optional. The language of the country names. Defaults to the default locale; an unknown locale answers `400`. |
+
+```json Response 200
+{
+  "countries": [
+    { "code": "PT", "name": "Portugal", "shipping": true },
+    { "code": "ES", "name": "Spain", "shipping": false }
+  ],
+  "markets": [
+    { "code": "PT", "country": "PT", "shipping": true },
+    { "code": "PT-ISL", "country": "PT", "shipping": true },
+    { "code": "ES", "country": "ES", "shipping": false }
+  ]
+}
+```
+
+- `countries` lists each address country once, named in `locale` and sorted by name. Use it for the country field of
+  the addresses and of the quote `destination`.
+- `markets` lists the markets in the admin's order. `country` is the address country of the market: `PT-ISL` is
+  `PT`.
+- `shipping` is `true` when at least one active shipping method serves the market: a manual method with weight brackets
+  for it, or an active carrier that serves it. A country is `true` when any of its markets is. The cart weight still
+  decides which options a quote returns.
+- Show only the countries with `shipping: true` in the shipping address. A country with `shipping: false` is still a
+  store market, so you can keep it for billing addresses.
+
+```ts src/lib/store/markets.ts
+import "server-only";
+import { cache } from "react";
+import { storeFetch } from "./client";
+
+const revalidate = Number(process.env.REQUEST_REVALIDATE ?? 60);
+
+export type StoreCountry = { code: string; name: string; shipping: boolean };
+export type StoreMarket = { code: string; country: string; shipping: boolean };
+
+export const getMarkets = cache((locale: string) =>
+  storeFetch<{ countries: StoreCountry[]; markets: StoreMarket[] }>("/markets", { query: { locale }, revalidate }),
+);
+
+/** The countries the checkout can ship to, for the shipping address select. */
+export async function shippingCountries(locale: string): Promise<StoreCountry[]> {
+  const { countries } = await getMarkets(locale);
+  return countries.filter((country) => country.shipping);
+}
+```
+
 <Note>
-  The API has no endpoint that lists the markets. Keep the list of countries your checkout offers in your frontend
-  configuration, in line with the markets set in the admin, and rely on `shippingOptions: []` for the rest.
+  The answer changes only when the admin edits the markets or the shipping methods, so caching it with
+  `REQUEST_REVALIDATE` is safe. Every quote and every order still checks the destination.
 </Note>
 
 ## Choose a Shipping Method
