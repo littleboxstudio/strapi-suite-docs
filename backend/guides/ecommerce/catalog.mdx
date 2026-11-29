@@ -95,9 +95,116 @@ variant to be sold. The table has one column per option, and shows 50 variants p
 
 **Add variant**\
 **Step 1**: In "Variants", click "Add variant".\
-**Step 2**: Choose a value for each option, fill in the fields and click "Confirm". The same combination cannot be used
-twice.\
-**Step 3**: Save the product.
+**Step 2**: Fill in the fields and choose a value for each option in "Options". The same combination cannot be used
+twice: when another variant already has it, an error shows under the options and "Confirm" stays off until you change
+it.\
+**Step 3**: Click "Confirm".\
+**Step 4**: Save the product.
+
+**Generate variants**\
+Creates a variant for every combination that does not have one yet, up to 2,000 variants. Each new variant gets a
+suggested SKU, the price, VAT and dimensions of the first variant, and a stock of 0. Review them, delete the ones you do
+not sell, and save the product. "Add variant" and "Generate variants" are disabled at 2,000 variants.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '676px' }}
+  src="/images/backend-ecommerce-product-variant-edit.png"
+/>
+
+The fields with an "i" next to their name explain themselves in a tooltip: hover over the "i" or focus it with the
+keyboard.
+
+**SKU**\
+The stock keeping unit: a unique code for the variant, for example `MUG-BLU`. Two products cannot use the same SKU.
+
+**Weight (kg)**, **Width (cm)**, **Height (cm)** and **Depth (cm)**\
+The weight sets the shipping price. The dimensions describe the package size.
+
+**Current stock**\
+The quantity you have now. It is applied when you save the product. The stock goes down when an order is placed and
+back up when an order is cancelled or a return is put back in stock.
+
+**VAT (%)**\
+23, 13, 6 or 0, or "Other" to type another rate.
+
+**Price (€)**\
+The selling price, VAT included, in the store currency. The label shows its sign: "Price (€)" for euros.
+
+**Compare-at price (€)**\
+Optional. The former price, shown struck through. It must be above the price.
+
+**Options**\
+A table with one row per option: its name on the left and, on the right, the value of this variant. The text of the
+variant, for example "Black / M", is made from these values in each language.
+
+**Gallery**\
+Click "Add image", drop an image or select it from your computer. Any image up to 15 MB works. You can crop it, and it
+is saved as WebP. Drag the images to change their order. Open an image to "Set as cover" or "Delete" it.
+
+### Options and values
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-options.png"
+/>
+
+Options are the choices the customer makes, for example "Colour" and "Size". Each option has values, for example Black
+and White, or M and L. Every variant is one combination of values (Black / M), and you choose which combinations you
+sell: not every combination needs a variant. A product without options has a single variant.
+
+**Step 1**: In "Options", click "Add option".\
+**Step 2**: Fill in the "Option name".\
+**Step 3**: Click "Add value" to open a new row and type the value. Press Enter to add the next one.\
+**Step 4**: Click "Confirm", then save the product.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-option-edit.png"
+/>
+
+**Edit an option**\
+Click "Edit" to rename the option, add values or change their order. Pick the "Language" to translate the option name
+and its values: an empty translation uses the default language. Nothing changes on the product until you click
+"Confirm" and save it.
+
+**Order**\
+Drag the rows by their handle. The order of the options sets the order of the columns in "Variants" and of the text
+of each variant, for example "Black / M". The order of the values is the order the storefront shows.
+
+**Delete a value or an option**\
+Click the trash icon of a value, or "Delete" on an option, and confirm. The variants that use the value are removed with
+it, and the confirmation lists their SKUs. Deleting an option removes its column: when two variants end up with the
+same combination, the first one stays and the others are removed. A value or an option that is already in an order, in
+any state, cannot be deleted: disable its variants instead.
+<img
+  style={{ borderRadius: '0.5rem', maxWidth: '342px' }}
+  src="/images/backend-ecommerce-product-value-blocked.png"
+/>
+
+**Combinations**\
+Under the table you see how many combinations the options make. A product can have up to 2,000 variants. Above that, an
+orange notice explains that only the first 2,000 combinations can become variants. It never stops you from adding
+options or values.
+
+<Note>
+  Products created before options existed got one option, "Option", whose values are the texts of their variants. The
+  texts of the variants, and so orders, invoices and e-mails, stay the same. Rename the option and its values when you
+  want.
+</Note>
+
+### Variants
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-ecommerce-product-variants.png"
+/>
+
+A variant is the version of the product that the customer buys, for example Black / M. Every product needs at least one
+variant to be sold. The table has one column per option, and shows 50 variants per page.
+
+**Add variant**\
+**Step 1**: In "Variants", click "Add variant".\
+**Step 2**: Fill in the fields and choose a value for each option in "Options". The same combination cannot be used
+twice: when another variant already has it, an error shows under the options and "Confirm" stays off until you change
+it.\
+**Step 3**: Click "Confirm".\
+**Step 4**: Save the product.
 
 **Generate variants**\
 Creates a variant for every combination that does not have one yet, up to 2,000 variants. Each new variant gets a
