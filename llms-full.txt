@@ -2470,6 +2470,9 @@ This feature injects the document content directly into the template, making int
 
 For more information on how to retrieve data in the template, read the [template documentation](/frontend/guides/templates) in the frontend section.
 
+The template can also choose which [tabs and fields](/backend/guides/tabs#tabs-and-fields-per-template) the editor
+shows and which required fields are checked when a document is published.
+
 ## Priority and change frequency
 In SEO, especially in XML sitemaps, the tags priority and changefreq (change frequency) are used to inform search engines about the relative importance of each page and how often the content is likely to change.
 Although these tags don't guarantee that Google or other search engines will follow the suggestions exactly, they still provide helpful guidance.
@@ -2875,7 +2878,7 @@ curl -X GET "/api/littlebox-strapi-suite/modules/pages/home?properties=attribute
 
 ---
 title: 'Tabs'
-description: 'Learn how to organize the fields of a content type in tabs and how they are returned by the API'
+description: 'Learn how to organize the fields of a content type in tabs, show them per template and how they are returned by the API'
 ---
 
 Content types with many fields quickly turn into a long form that is hard to fill in. Tabs group the fields of a
@@ -2889,7 +2892,9 @@ the frontend.
 **Step 3**: Select the collection type or single type, for example `Pages`, and click "Edit".\
 **Step 4**: Open "Advanced settings".\
 **Step 5**: Under "Tabs", click "Add tab" and give it a name. Repeat for every tab you need.\
-**Step 6**: Click "Finish".
+**Step 6**: Optionally, choose a template on the right of the name to show the tab only with that template (see
+[Tabs and fields per template](#tabs-and-fields-per-template)). Keep "All templates" to show it always.\
+**Step 7**: Click "Finish".
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/backend-tabs-step-1.png"
@@ -2940,6 +2945,66 @@ fields of the active tab.
 Switching tabs keeps the changes that were not saved yet, so a document can be filled in across several tabs and saved
 once. The active tab is kept in the URL, as `#ltbTab=content`, which means a link to the document can open it directly
 on a given tab.
+
+## Tabs and fields per template
+When the content type has [page attributes](/backend/guides/page-attributes#template), each document chooses a template,
+and the editor can show only the tabs and fields of that template. For example, a `Pages` content type can have a "Hero"
+tab for the "Default" template and a "Content" tab for the "Home" template.
+
+**A tab for one template**\
+In the content type "Advanced settings", choose the template on the right of the tab name. The tab and all its fields are
+shown only when the document uses that template. "All templates" shows the tab with any template, as before.
+
+**A field for one template, without a tab**\
+In the field "Advanced settings", choose the template in "Template". The field stays where it is in the form and is shown
+only when the document uses that template. A field in a tab with a template follows the tab.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-templates-field.png"
+/>
+
+**Required fields**\
+Strapi's "Required field" is checked with every template, so a field bound to a template uses "Required in its
+template" instead: it is required only when the document uses that template. If you tick "Required field" on a field
+bound to a template, it is moved to "Required in its template" when you save, and moved back when the field is no
+longer bound to a template.
+
+<Note>
+"Template" and "Required in its template" appear only on content types with the slug field, the ones that have page
+attributes. The tab template can be set on any content type, but without page attributes no template is chosen, so those
+tabs stay hidden.
+</Note>
+
+### In the editor
+In the <i>Content Manager</i>, change the template in the "Page Attributes" panel. The tabs and fields of the other
+templates disappear and those of the chosen one appear at once, before saving. Tabs and fields without a template are
+always shown.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-templates-choose.png"
+/>
+
+With the "Home" template, the `homeNote` field and the "Content" tab are shown, and the "Hero" tab of the "Default"
+template is hidden. Fields required in their template show the asterisk like any required field.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-templates-editor.png"
+/>
+
+When you publish (or save, on content types without draft and publish), only the required fields of the chosen template
+are checked. An empty required field of another template does not block the document. The errors appear on the fields,
+and the tab shows how many errors it has.
+<img
+  style={{ borderRadius: '0.5rem' }}
+  src="/images/backend-tabs-templates-validation.png"
+/>
+
+<Note>
+- Values of fields that belong to another template are kept: switching back to that template shows them again.
+- The REST API keeps returning every field, grouped by tab. Use the document's template to decide what to render.
+- Content types store the template by its UID (for example `default`), so the configuration works in every
+environment. Renaming a template UID makes its tabs and fields hidden until they are set to the new UID.
+</Note>
 
 ## API
 The fields of each tab are returned inside a property named after the tab. The name is turned into a key: it is
